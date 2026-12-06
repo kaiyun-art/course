@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kaiten-Zushi Oral Practice — Japanese Restaurant Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    window.customMediaMap = { staff: null };
+    window.fileLoadedStatus = {
+      'shushi staff.mp4': false,
+      'staff.png': false,
+      'bread.jpg': false,
+      'rice.jpg': false,
+      'chicken.jpg': false,
+      'soup.jpg': false,
+      'noodles.jpg': false,
+      'pizza.jpg': false,
+      'hamburger.jpg': false,
+      'cookies.jpg': false,
+      'hot dog.jpg': false,
+      'sandwich.jpg': false
+    };
+    window.markStaffLoaded = function () {
+      window.fileLoadedStatus['staff.png'] = true;
+    };
+    window.handleStaffImgError = function (imgEl) {
+      if (window.customMediaMap && window.customMediaMap.staff) return;
+      const wrapper = document.getElementById('staffImageWrapper');
+      if (!wrapper) return;
+      wrapper.innerHTML = `<div class="flex flex-col items-center justify-end text-center px-3 pb-1 select-none"><div class="text-[7rem] sm:text-[9.5rem] md:text-[11rem] leading-none drop-shadow-[0_12px_20px_rgba(0,0,0,0.35)]">👩‍🍳</div><span class="bg-amber-900/90 text-amber-100 text-xs font-extrabold px-3 py-0.5 rounded-full border border-amber-400 shadow -mt-2">staff.png</span></div>`;
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+JP:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Fredoka', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100dvh;
+      background-color: #fdf6e7;
+    }
+
+    /* Japanese Shoji & Wood Restaurant Wall Background */
+    .restaurant-wall {
+      background-color: #fdf6e7;
+      background-image:
+        linear-gradient(to right, rgba(146, 64, 14, 0.14) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(146, 64, 14, 0.14) 2px, transparent 2px),
+        radial-gradient(circle at 50% 18%, rgba(255, 255, 255, 0.9), rgba(245, 226, 192, 0.78));
+      background-size: 96px 96px, 96px 96px, 100% 100%;
+    }
+
+    /* Traditional Japanese Noren Curtain Header */
+    .noren-panel {
+      background: linear-gradient(180deg, #1e3a5f 0%, #152944 100%);
+      border-bottom: 5px solid #d97706;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Wooden Kaiten-Zushi Counter & Belt */
+    .conveyor-counter {
+      background: linear-gradient(180deg, #b45309 0%, #78350f 14%, #451a03 100%);
+      border-top: 6px solid #f59e0b;
+      border-bottom: 8px solid #290f02;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .conveyor-track {
+      background: repeating-linear-gradient(
+        90deg,
+        #334155 0px,
+        #334155 34px,
+        #1e293b 34px,
+        #1e293b 40px
+      );
+      border-top: 4px solid #94a3b8;
+      border-bottom: 4px solid #0f172a;
+      box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    @keyframes beltSlats {
+      0% { background-position: 0 0; }
+      100% { background-position: 80px 0; }
+    }
+
+    .belt-moving {
+      animation: beltSlats 1.2s linear infinite;
+    }
+
+    /* Ceramic Sushi Plate Styling (Zoomed-in Dishes) */
+    .sushi-plate {
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f1f5f9 68%, #cbd5e1 100%);
+      box-shadow:
+        0 10px 20px rgba(0, 0, 0, 0.42),
+        inset 0 3px 6px rgba(255, 255, 255, 0.95),
+        inset 0 -4px 8px rgba(100, 116, 139, 0.45);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+
+    .sushi-plate:active {
+      transform: scale(0.93);
+    }
+
+    .sushi-plate-selected {
+      box-shadow:
+        0 0 0 6px #10b981,
+        0 14px 28px rgba(16, 185, 129, 0.55),
+        inset 0 3px 6px rgba(255, 255, 255, 0.95);
+    }
+
+    /* Animated Finger Pointer Icon */
+    @keyframes fingerTapBounce {
+      0%, 100% {
+        transform: translateY(0px) scale(1) rotate(-10deg);
+      }
+      50% {
+        transform: translateY(-16px) scale(1.12) rotate(-4deg);
+      }
+    }
+
+    .finger-guide {
+      animation: fingerTapBounce 1.15s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* Lantern Sway */
+    @keyframes lanternSway {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+
+    .lantern {
+      transform-origin: top center;
+      animation: lanternSway 3.5s ease-in-out infinite;
+    }
+
+    /* Modal Pop Animation */
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.85) translateY(18px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-modal-pop {
+      animation: modalPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Recording Pulse */
+    @keyframes recordPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      50% { box-shadow: 0 0 0 16px rgba(239, 68, 68, 0); }
+    }
+
+    .recording-active {
+      animation: recordPulse 1.1s infinite;
+    }
+
+    /* Moving Track Strip (Compact height so staff stands clearly visible above) */
+    .belt-strip-height {
+      height: 11rem;
+    }
+    @media (min-width: 640px) {
+      .belt-strip-height {
+        height: 12.5rem;
+      }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #b45309;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="restaurant-wall flex flex-col justify-between relative">
+
+  <!-- Decorative Hanging Japanese Chochin Lanterns -->
+  <div class="lantern fixed top-0 left-3 z-30 pointer-events-none hidden sm:flex flex-col items-center">
+    <div class="w-1 h-4 bg-stone-900"></div>
+    <div class="w-10 h-12 rounded-2xl bg-gradient-to-b from-red-600 via-red-500 to-amber-600 border-2 border-stone-900 shadow-lg flex items-center justify-center text-amber-100 font-bold text-xs" style="font-family: 'Noto Sans JP', sans-serif;">
+      寿司
+    </div>
+  </div>
+  <div class="lantern fixed top-0 right-3 z-30 pointer-events-none hidden sm:flex flex-col items-center" style="animation-delay: 1.5s;">
+    <div class="w-1 h-4 bg-stone-900"></div>
+    <div class="w-10 h-12 rounded-2xl bg-gradient-to-b from-red-600 via-red-500 to-amber-600 border-2 border-stone-900 shadow-lg flex items-center justify-center text-amber-100 font-bold text-xs" style="font-family: 'Noto Sans JP', sans-serif;">
+      歓迎
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       1. INTRO VIDEO OVERLAY ("shushi staff.mp4")
+       ======================================================================== -->
+  <div id="introScreen" class="fixed inset-0 z-50 bg-stone-950/95 flex flex-col items-center justify-center p-4 sm:p-8">
+    <div class="w-full max-w-3xl bg-stone-900 border-4 border-amber-500 rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+      <!-- Top Bar -->
+      <div class="bg-gradient-to-r from-red-700 via-amber-700 to-red-700 px-5 py-3 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🍣</span>
+          <h1 class="text-lg sm:text-xl font-bold tracking-wide">Irasshaimase! Welcome to Sushi Restaurant</h1>
+        </div>
+        <button onclick="openMediaDrawer()" class="bg-amber-300 hover:bg-amber-200 text-stone-950 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full shadow transition active:scale-95">
+          📁 Upload Files
+        </button>
+      </div>
+
+      <!-- Video Stage -->
+      <div class="relative w-full aspect-video bg-black flex items-center justify-center overflow-hidden">
+        <video id="introVideo"
+               src="shushi staff.mp4"
+               class="w-full h-full object-contain"
+               playsinline
+               autoplay
+               muted
+               controls>
+        </video>
+
+        <!-- Fallback Greeting if "shushi staff.mp4" is not yet uploaded/found -->
+        <div id="videoFallback" class="hidden absolute inset-0 bg-gradient-to-b from-amber-900/90 to-stone-950 flex flex-col items-center justify-center text-center p-6 text-white">
+          <div class="text-6xl sm:text-7xl mb-3 animate-bounce">👨‍🍳🍣</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-amber-300 mb-2">"Irasshaimase! Welcome!"</h2>
+          <p class="text-sm sm:text-base text-amber-100 max-w-md mb-4">
+            Ready to play <strong>shushi staff.mp4</strong>! Tap <strong>Upload Files</strong> to select your video &amp; food photos on iPad, or jump straight into the restaurant.
+          </p>
+          <div class="flex flex-wrap gap-3 justify-center">
+            <button onclick="openMediaDrawer()" class="bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold px-5 py-3 rounded-2xl shadow-lg active:scale-95 transition">
+              📂 Select Video &amp; Photos
+            </button>
+            <button onclick="enterRestaurant()" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold px-6 py-3 rounded-2xl shadow-lg active:scale-95 transition">
+              Enter Sushi Bar ➔
+            </button>
+          </div>
+        </div>
+
+        <!-- Tap to Unmute helper for iPad Safari autoplay -->
+        <button id="unmuteOverlayBtn" onclick="unmuteIntroVideo()" class="hidden absolute bottom-14 right-4 bg-amber-400 text-stone-950 font-bold px-4 py-2 rounded-full shadow-lg text-sm flex items-center gap-1.5 animate-pulse">
+          <span>🔊</span> Tap for Sound
+        </button>
+      </div>
+
+      <!-- Bottom Action Footer -->
+      <div class="bg-stone-900 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-stone-800">
+        <p class="text-amber-200/90 text-xs sm:text-sm">
+          Playing: <span id="videoFileNameLabel" class="font-bold text-amber-400">shushi staff.mp4</span>
+        </p>
+        <button onclick="enterRestaurant()" class="ml-auto bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-stone-950 font-extrabold text-base sm:text-lg px-6 py-2.5 rounded-2xl shadow-lg active:scale-95 transition flex items-center gap-2">
+          <span>Start Game</span>
+          <span>🍣</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       2. TOP NOREN HEADER WITH 3 MEAL ICONS: 1. BREAKFAST, 2. LUNCH, 3. DINNER
+       ======================================================================== -->
+  <header class="noren-panel relative z-20 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <!-- Restaurant Title Badge -->
+    <div class="flex items-center gap-2">
+      <div class="w-10 h-10 rounded-xl bg-red-600 border-2 border-amber-300 flex items-center justify-center text-xl shadow">
+        🍣
+      </div>
+      <div class="hidden md:block">
+        <div class="text-amber-300 font-extrabold text-base leading-tight">Kaiten-Zushi English</div>
+        <div class="text-amber-100/80 text-[11px]">Oral Practice Game</div>
+      </div>
+    </div>
+
+    <!-- 3 MEAL TIME BUTTONS (1. Breakfast, 2. Lunch, 3. Dinner) -->
+    <nav aria-label="Meal Time Selector" class="flex items-center gap-1.5 sm:gap-3 mx-auto">
+      <!-- 1. Breakfast -->
+      <button id="mealBtn-breakfast" onclick="selectMeal('breakfast')" class="meal-tab group flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-2xl border-2 font-extrabold text-xs sm:text-base transition active:scale-95 shadow-md bg-amber-400 border-white text-stone-950">
+        <span class="bg-stone-900 text-amber-300 w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-xs font-black">1</span>
+        <span class="text-base sm:text-xl">🌅</span>
+        <span>Breakfast</span>
+      </button>
+
+      <!-- 2. Lunch -->
+      <button id="mealBtn-lunch" onclick="selectMeal('lunch')" class="meal-tab group flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-2xl border-2 font-extrabold text-xs sm:text-base transition active:scale-95 shadow-md bg-slate-800/90 border-amber-400/50 text-amber-100 hover:bg-slate-700">
+        <span class="bg-amber-400 text-stone-950 w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-xs font-black">2</span>
+        <span class="text-base sm:text-xl">☀️</span>
+        <span>Lunch</span>
+      </button>
+
+      <!-- 3. Dinner -->
+      <button id="mealBtn-dinner" onclick="selectMeal('dinner')" class="meal-tab group flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-2xl border-2 font-extrabold text-xs sm:text-base transition active:scale-95 shadow-md bg-slate-800/90 border-amber-400/50 text-amber-100 hover:bg-slate-700">
+        <span class="bg-amber-400 text-stone-950 w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-xs font-black">3</span>
+        <span class="text-base sm:text-xl">🌙</span>
+        <span>Dinner</span>
+      </button>
+    </nav>
+
+    <!-- Right Controls: Student Name, Live Ranking, Replay Intro & Load Files -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="openStudentNameModal()" class="bg-blue-900/85 hover:bg-blue-800 text-amber-200 border border-amber-400/50 px-2.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1 active:scale-95 transition" title="Set Student Name">
+        <span>👤</span>
+        <span id="headerStudentName" class="max-w-[75px] sm:max-w-[110px] truncate">Student</span>
+      </button>
+      <button onclick="openRankingModal()" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 px-3 py-2 rounded-xl text-xs font-black shadow flex items-center gap-1 active:scale-95 transition">
+        <span>🏆</span>
+        <span>Ranking</span>
+      </button>
+      <button onclick="replayIntro()" class="bg-blue-900/80 hover:bg-blue-800 text-amber-300 border border-amber-400/40 px-2.5 py-2 rounded-xl text-xs font-bold active:scale-95 transition" title="Watch Intro Video">
+        🎬
+      </button>
+      <button onclick="openMediaDrawer()" class="bg-amber-500 hover:bg-amber-400 text-stone-950 px-3 py-2 rounded-xl text-xs font-extrabold shadow active:scale-95 transition">
+        📁 Files
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       3. MAIN RESTAURANT STAGE (Staff clearly visible above lower conveyor belt)
+       ======================================================================== -->
+  <main class="flex-1 flex flex-col justify-between pt-2 pb-2 sm:pt-3 sm:pb-3 overflow-hidden relative">
+
+    <!-- TOP SECTION: Chef Question (Left-aligned on wider screens so Staff on Right has open space) -->
+    <div class="relative z-30 w-full max-w-6xl mx-auto px-3 sm:px-6 flex items-start justify-between gap-3">
+      <!-- Chef & Question Speech Bubble -->
+      <div class="w-full sm:w-[64%] lg:w-[60%] flex items-center gap-2.5 sm:gap-4 bg-white/95 backdrop-blur border-4 border-amber-600 rounded-3xl px-3.5 py-2 sm:px-5 sm:py-2.5 shadow-lg">
+        <div class="flex flex-col items-center shrink-0">
+          <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-amber-100 border-3 border-amber-700 shadow flex items-center justify-center text-2xl sm:text-3xl">
+            👨‍🍳
+          </div>
+          <span class="bg-amber-800 text-amber-100 text-[10px] font-bold px-2 py-0.2 rounded-full -mt-1">Chef Kenji</span>
+        </div>
+
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-0.5">
+            <span id="mealBadge" class="inline-flex items-center gap-1 bg-amber-100 text-amber-950 border border-amber-400 px-2.5 py-0.5 rounded-full text-xs font-extrabold">
+              🌅 1. Breakfast
+            </span>
+            <div class="flex items-center gap-1.5">
+              <span class="bg-emerald-100 text-emerald-900 border border-emerald-400 px-2.5 py-0.5 rounded-full text-xs font-extrabold">
+                Selected: <span id="selectedCountBadge">0</span> / 3
+              </span>
+              <button onclick="speakQuestion()" class="bg-sky-500 hover:bg-sky-400 text-white px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow active:scale-95 transition">
+                <span>🔊</span> Replay
+              </button>
+            </div>
+          </div>
+          <h2 id="questionPromptText" class="text-base sm:text-2xl font-extrabold text-stone-800 leading-tight">
+            "What would you like for <span class="text-red-600 underline decoration-amber-400 decoration-4">breakfast</span>?"
+          </h2>
+          <p class="text-stone-500 text-xs font-semibold mt-0.5">
+            👆 Tap <strong>1 to 3</strong> zoomed-in dishes on the sushi belt below!
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         4. LOWER SUSHI CONVEYOR BELT + STAFF STANDING VISIBLE ON RIGHT ABOVE BELT
+         ====================================================================== -->
+    <div id="conveyorZone" class="conveyor-counter relative z-20 w-full py-2 sm:py-3 px-0 select-none mt-auto mb-2">
+      <!-- STAFF PORTRAIT ("staff.png") ZOOMED IN & BIGGER ON TOP-RIGHT OF THE LOWER COUNTER -->
+      <div id="staffImageWrapper" class="pointer-events-none select-none absolute right-2 sm:right-6 md:right-10 lg:right-16 bottom-full -mb-3 z-10 flex items-end justify-end">
+        <img id="staffPortraitImg"
+             src="staff.png"
+             alt="Sushi Restaurant Staff Serving Food"
+             class="h-64 sm:h-80 md:h-96 lg:h-[26rem] w-auto object-contain object-bottom scale-110 origin-bottom drop-shadow-[0_14px_26px_rgba(0,0,0,0.42)]"
+             onload="if(window.markStaffLoaded){window.markStaffLoaded();}else if(window.fileLoadedStatus){window.fileLoadedStatus['staff.png']=true;}"
+             onerror="if(window.handleStaffImgError){window.handleStaffImgError(this);}else if(this.parentElement){this.parentElement.innerHTML='<div class=\'flex flex-col items-center justify-end text-center px-3 pb-1 select-none\'><div class=\'text-[8rem] sm:text-[10.5rem] md:text-[12rem] leading-none drop-shadow-[0_12px_20px_rgba(0,0,0,0.35)]\'>👩‍🍳</div><span class=\'bg-amber-900/90 text-amber-100 text-xs font-extrabold px-3 py-0.5 rounded-full border border-amber-400 shadow -mt-2\'>staff.png</span></div>';}" />
+      </div>
+
+      <div class="relative z-20 flex items-center justify-between px-4 sm:px-6 mb-1">
+        <div class="flex items-center gap-2">
+          <span class="bg-stone-900/85 text-amber-300 px-3 py-1 rounded-full border border-amber-500/40 text-xs sm:text-sm font-bold">
+            ⭐ Stars: <span id="practiceCount" class="text-white">0</span>
+          </span>
+          <button onclick="openRankingModal()" class="bg-emerald-600/90 hover:bg-emerald-500 text-white px-3 py-1 rounded-full border border-emerald-300/60 text-xs sm:text-sm font-extrabold flex items-center gap-1 shadow active:scale-95 transition">
+            <span>🏆</span> Live Board
+          </button>
+        </div>
+        <span class="bg-amber-950/80 text-amber-200 text-xs sm:text-sm uppercase tracking-wider font-extrabold px-4 py-1 rounded-full border border-amber-500/40">
+          🍣 Kaiten Sushi Belt 🍣
+        </span>
+        <button id="toggleBeltBtn" onclick="toggleBeltMotion()" class="bg-stone-900/85 hover:bg-stone-800 text-white border border-amber-400/50 px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5 active:scale-95 transition">
+          <span id="beltBtnIcon">⏸️</span>
+          <span id="beltBtnLabel">Pause</span>
+        </button>
+      </div>
+
+      <!-- Moving Track Strip (Positioned lower so staff is clearly visible above) -->
+      <div class="relative z-20 w-full belt-strip-height flex items-center overflow-hidden">
+        <!-- Animated Metallic/Slate Belt Track behind plates -->
+        <div id="beltTrackVisual" class="conveyor-track belt-moving absolute inset-x-0 h-28 sm:h-36 top-1/2 -translate-y-1/2"></div>
+
+        <!-- Plates Container -->
+        <div id="platesTrack" class="relative w-full h-full flex items-center">
+          <!-- Food plates injected dynamically by JavaScript -->
+        </div>
+
+        <!-- PROMINENT ANIMATED FINGER POINTER ICON FOR STUDENTS -->
+        <div id="fingerPointer" class="finger-guide absolute left-1/2 top-1/2 -translate-x-1/2 translate-y-2 flex flex-col items-center">
+          <div class="text-5xl sm:text-6xl drop-shadow-lg">👆</div>
+          <span class="bg-red-600 text-white text-[11px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full border-2 border-white shadow-md -mt-1 whitespace-nowrap">
+            Choose 1–3 Foods!
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM SECTION: Selected Tray + Dynamic Sentence Pop-Out & Record Button -->
+    <div class="relative z-20 w-full max-w-4xl mx-auto px-3 sm:px-5 flex flex-col gap-1.5">
+      <!-- Selected Foods Mini Tray -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-950/90 text-amber-100 rounded-2xl px-3.5 py-1.5 border-2 border-amber-500/60 shadow">
+        <div id="selectedTrayChips" class="flex flex-wrap items-center gap-1.5 min-h-[28px]">
+          <span class="text-xs sm:text-sm text-amber-200/80 font-semibold">🍽️ Your tray is empty — tap 1 to 3 dishes above!</span>
+        </div>
+        <button id="clearSelectionBtn" onclick="clearSelectedFoods()" class="hidden bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold px-3 py-1 rounded-xl shadow active:scale-95 transition">
+          🗑️ Clear
+        </button>
+      </div>
+
+      <!-- Dynamic Pop-out Sentence Card + Record Button (Appears when 1–3 foods selected) -->
+      <div id="sentencePopOutCard" class="hidden animate-modal-pop bg-white border-4 border-red-500 rounded-3xl px-4 py-2.5 sm:px-6 sm:py-3 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <span class="bg-red-600 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+            🗣️ Your Order Sentence
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="speakStudentSentence()" class="bg-sky-500 hover:bg-sky-400 text-white text-xs font-extrabold px-3 py-1 rounded-full shadow flex items-center gap-1 active:scale-95 transition">
+              <span>🔊</span> Listen to Model
+            </button>
+            <button onclick="openTypeFallbackModal()" class="bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold px-2.5 py-1 rounded-full active:scale-95 transition" title="Type if microphone is unavailable">
+              ⌨️ Type
+            </button>
+          </div>
+        </div>
+
+        <!-- Sentence Pattern: I would like some __(1)__ for __(2)__. -->
+        <p id="generatedSentenceDisplay" class="text-lg sm:text-2xl md:text-3xl font-black text-stone-900 text-center my-1.5 leading-snug">
+          I would like some <span class="text-red-600 underline">bread</span> for <span class="text-amber-600 underline">breakfast</span>.
+        </p>
+
+        <!-- Record Button & Status -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 mt-1.5">
+          <button id="recordSpeechBtn" onclick="toggleSpeechRecording()" class="w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white font-black text-base sm:text-lg px-7 py-2.5 rounded-2xl shadow-lg flex items-center justify-center gap-2.5 active:scale-95 transition">
+            <span id="recordBtnIcon" class="text-xl">🎤</span>
+            <span id="recordBtnText">Tap to Speak &amp; Record</span>
+          </button>
+          <span id="recordingStatusLabel" class="hidden text-xs sm:text-sm font-extrabold text-red-600 animate-pulse">
+            🔴 Listening... Say the sentence now!
+          </span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       5. AI ACCURACY RESULT POP-UP ("Good job!" > 60% / "Try again!" <= 60%)
+       ======================================================================== -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="resultBox" class="animate-modal-pop bg-white border-4 border-emerald-500 rounded-3xl w-full max-w-md p-6 text-center shadow-2xl">
+      <div id="resultEmoji" class="text-6xl mb-2">🎉⭐🍣</div>
+      <h3 id="resultTitle" class="text-3xl sm:text-4xl font-black text-emerald-600 mb-1">Good job!</h3>
+      <div class="inline-block bg-stone-100 border-2 border-stone-300 rounded-2xl px-5 py-2 my-2">
+        <div class="text-xs font-bold text-stone-500 uppercase">AI Accuracy Score</div>
+        <div id="resultAccuracy" class="text-3xl sm:text-4xl font-black text-stone-900">92%</div>
+      </div>
+      <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 text-left text-xs sm:text-sm mb-4">
+        <div class="font-bold text-stone-500">You said:</div>
+        <div id="resultHeard" class="font-extrabold text-stone-800 italic mt-0.5">"I would like some bread for breakfast."</div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="closeResultModal(false)" class="bg-amber-400 hover:bg-amber-300 text-stone-950 font-extrabold py-3 rounded-2xl shadow active:scale-95 transition">
+          🔄 Try Again
+        </button>
+        <button onclick="closeResultModal(true)" class="bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold py-3 rounded-2xl shadow active:scale-95 transition">
+          🍣 Next Order
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Type Fallback Modal (if iPad Safari blocks mic in iframe) -->
+  <div id="typeFallbackModal" class="hidden fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-modal-pop bg-white border-4 border-amber-500 rounded-3xl w-full max-w-md p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-xl font-black text-stone-900">⌨️ Type Your Spoken Sentence</h3>
+        <button onclick="closeTypeFallbackModal()" class="bg-stone-200 w-9 h-9 rounded-full font-black">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-stone-600 mb-3">
+        If microphone permission is unavailable, type the sentence you practiced to check your AI accuracy score:
+      </p>
+      <input id="typedSentenceInput" type="text" placeholder="I would like some..." class="w-full border-2 border-amber-400 rounded-2xl px-4 py-3 text-base font-bold text-stone-800 focus:outline-none focus:border-emerald-500 mb-4" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeTypeFallbackModal()" class="px-4 py-2.5 rounded-xl bg-stone-200 font-bold text-stone-700">Cancel</button>
+        <button onclick="submitTypedSentence()" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-white font-black shadow">Check Accuracy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       6. IPAD MEDIA UPLOADER DRAWER (For "shushi staff.mp4", "staff.jpg" & 10 JPGs)
+       ======================================================================== -->
+  <div id="mediaDrawer" class="hidden fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-modal-pop bg-white rounded-3xl w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden border-4 border-amber-500 shadow-2xl">
+      <div class="bg-amber-500 px-5 py-3.5 flex items-center justify-between text-stone-950">
+        <h3 class="text-lg sm:text-xl font-extrabold flex items-center gap-2">
+          <span>📂</span> Load Video, Staff &amp; Food Pictures
+        </h3>
+        <button onclick="closeMediaDrawer()" class="bg-stone-900 text-white w-9 h-9 rounded-full font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <p class="text-sm text-stone-700 font-medium">
+          Select <strong>shushi staff.mp4</strong>, <strong>staff.png</strong>, and your 10 food photos (<strong>bread.jpg</strong>, <strong>rice.jpg</strong>, <strong>chicken.jpg</strong>, <strong>soup.jpg</strong>, <strong>noodles.jpg</strong>, <strong>pizza.jpg</strong>, <strong>hamburger.jpg</strong>, <strong>cookies.jpg</strong>, <strong>hot dog.jpg</strong>, <strong>sandwich.jpg</strong>) all at once from your iPad:
+        </p>
+
+        <label class="block w-full cursor-pointer bg-amber-50 hover:bg-amber-100 border-3 border-dashed border-amber-500 rounded-2xl p-6 text-center transition">
+          <div class="text-4xl mb-2">📱📁</div>
+          <div class="font-extrabold text-amber-950 text-base sm:text-lg">Tap Here to Select All Files</div>
+          <div class="text-xs text-stone-500 mt-1">Supports MP4 video &amp; JPG/PNG images simultaneously</div>
+          <input type="file" id="multiMediaInput" multiple accept="video/*,image/*" class="hidden" onchange="handleBatchFileUpload(event)" />
+        </label>
+
+        <div id="mediaStatusGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="bg-stone-100 px-5 py-3 flex justify-end border-t">
+        <button onclick="closeMediaDrawer()" class="bg-stone-900 text-white font-bold px-6 py-2.5 rounded-xl active:scale-95 transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       7. LIVE RANKING DASHBOARD MODAL (FIREBASE REALTIME DATABASE)
+       ======================================================================== -->
+  <div id="rankingModal" class="hidden fixed inset-0 z-50 bg-stone-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-modal-pop bg-white rounded-3xl w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden border-4 border-emerald-500 shadow-2xl">
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-4 flex items-center justify-between text-white">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl sm:text-4xl">🏆</span>
+          <div>
+            <h3 class="text-lg sm:text-2xl font-black tracking-tight">Live Ranking Dashboard</h3>
+            <p class="text-xs text-emerald-100 font-semibold flex items-center gap-1.5">
+              <span class="inline-block w-2 h-2 rounded-full bg-lime-300 animate-ping"></span>
+              <span>Real-Time Class Leaderboard</span>
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openClearConfirmModal()" class="bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-red-300 shadow active:scale-95 transition flex items-center gap-1.5">
+            <span>🗑️</span>
+            <span>Clear All</span>
+          </button>
+          <button onclick="closeRankingModal()" class="bg-black/20 hover:bg-black/30 w-10 h-10 rounded-full font-black text-lg flex items-center justify-center">✕</button>
+        </div>
+      </div>
+
+      <!-- Current Student Quick Bar -->
+      <div class="bg-emerald-50 border-b border-emerald-200 px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-950">
+          <span>Playing as:</span>
+          <span id="rankingCurrentName" class="bg-white border border-emerald-400 px-3 py-0.5 rounded-full font-black text-emerald-800">Student</span>
+          <button onclick="openStudentNameModal()" class="text-sky-600 underline font-extrabold text-xs">Change Name</button>
+        </div>
+        <button onclick="fetchLiveRankings()" class="bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1 rounded-xl text-xs font-extrabold active:scale-95 transition">
+          🔄 Refresh
+        </button>
+      </div>
+
+      <!-- Leaderboard List -->
+      <div id="rankingListContainer" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-2.5 bg-stone-50">
+        <div class="text-center py-8 text-stone-400 font-bold">Loading live rankings...</div>
+      </div>
+
+      <!-- Footer -->
+      <div class="bg-stone-100 px-5 py-3 flex items-center justify-between border-t">
+        <span id="rankingLastUpdated" class="text-[11px] font-semibold text-stone-500">Connected to live server</span>
+        <button onclick="closeRankingModal()" class="bg-stone-900 text-white font-bold px-6 py-2 rounded-xl active:scale-95 transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Modal for "Clear All" (No browser confirm()) -->
+  <div id="clearConfirmModal" class="hidden fixed inset-0 z-[60] bg-stone-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-modal-pop bg-white border-4 border-red-500 rounded-3xl w-full max-w-md p-6 text-center shadow-2xl">
+      <div class="text-5xl mb-2">⚠️🗑️</div>
+      <h4 class="text-2xl font-black text-stone-900 mb-1">Clear All Rankings?</h4>
+      <p class="text-sm text-stone-600 font-semibold mb-5">
+        This will delete all student scores from the live ranking dashboard. Are you sure?
+      </p>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="closeClearConfirmModal()" class="bg-stone-200 hover:bg-stone-300 text-stone-800 font-extrabold py-3 rounded-2xl active:scale-95 transition">
+          Cancel
+        </button>
+        <button id="confirmClearAllBtn" onclick="executeClearAllRankings()" class="bg-red-600 hover:bg-red-500 text-white font-black py-3 rounded-2xl shadow-lg active:scale-95 transition">
+          Yes, Clear All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Name Modal -->
+  <div id="studentNameModal" class="hidden fixed inset-0 z-[60] bg-stone-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-modal-pop bg-white border-4 border-amber-500 rounded-3xl w-full max-w-md p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <h4 class="text-xl font-black text-stone-900">👤 Enter Your Name</h4>
+        <button onclick="closeStudentNameModal()" class="bg-stone-200 w-9 h-9 rounded-full font-black">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-stone-600 mb-3">
+        Your stars and speaking accuracy will appear on the Live Ranking Dashboard!
+      </p>
+      <input id="studentNameInput" type="text" maxlength="24" placeholder="e.g. Amy, Leo, Ken..." class="w-full border-2 border-amber-400 rounded-2xl px-4 py-3 text-base font-bold text-stone-800 focus:outline-none focus:border-emerald-500 mb-4" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeStudentNameModal()" class="px-4 py-2.5 rounded-xl bg-stone-200 font-bold text-stone-700">Cancel</button>
+        <button onclick="saveStudentName()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-black shadow">Save Name</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       8. JAVASCRIPT GAME LOGIC, SOUND SYNTHESIS & SPEECH ENGINE
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       FIREBASE REALTIME DATABASE CONFIG (Live Ranking Dashboard)
+       ------------------------------------------------------------------------ */
+    const FIREBASE_RTDB_URL = 'https://kate-98c3e-default-rtdb.firebaseio.com';
+    let studentName = 'Student ' + Math.floor(100 + Math.random() * 900);
+    let studentSessionId = 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    let rankingPollTimer = null;
+
+    /* ------------------------------------------------------------------------
+       FOOD DATASET (Exact filenames requested by user + plural countable nouns)
+       ------------------------------------------------------------------------ */
+    const FOOD_ITEMS = [
+      { id: 'bread', label: 'Bread', spoken: 'bread', file: 'bread.jpg', emoji: '🍞', bg: '#fef3c7' },
+      { id: 'rice', label: 'Rice', spoken: 'rice', file: 'rice.jpg', emoji: '🍚', bg: '#f1f5f9' },
+      { id: 'chicken', label: 'Chickens', spoken: 'chickens', file: 'chicken.jpg', emoji: '🍗', bg: '#ffedd5' },
+      { id: 'soup', label: 'Soup', spoken: 'soup', file: 'soup.jpg', emoji: '🍲', bg: '#fef9c3' },
+      { id: 'noodles', label: 'Noodles', spoken: 'noodles', file: 'noodles.jpg', emoji: '🍜', bg: '#fef08a' },
+      { id: 'pizza', label: 'Pizza', spoken: 'pizza', file: 'pizza.jpg', emoji: '🍕', bg: '#fee2e2' },
+      { id: 'hamburger', label: 'Hamburgers', spoken: 'hamburgers', file: 'hamburger.jpg', emoji: '🍔', bg: '#fed7aa' },
+      { id: 'cookies', label: 'Cookies', spoken: 'cookies', file: 'cookies.jpg', emoji: '🍪', bg: '#e7e5e4' },
+      { id: 'hot dog', label: 'Hot Dogs', spoken: 'hot dogs', file: 'hot dog.jpg', emoji: '🌭', bg: '#fecdd3' },
+      { id: 'sandwich', label: 'Sandwiches', spoken: 'sandwiches', file: 'sandwich.jpg', emoji: '🥪', bg: '#dcfce7' }
+    ];
+
+    const MEAL_DATA = {
+      breakfast: {
+        num: '1',
+        name: 'Breakfast',
+        lower: 'breakfast',
+        emoji: '🌅',
+        question: 'What would you like for breakfast?'
+      },
+      lunch: {
+        num: '2',
+        name: 'Lunch',
+        lower: 'lunch',
+        emoji: '☀️',
+        question: 'What would you like for lunch?'
+      },
+      dinner: {
+        num: '3',
+        name: 'Dinner',
+        lower: 'dinner',
+        emoji: '🌙',
+        question: 'What would you like for dinner?'
+      }
+    };
+
+    /* ------------------------------------------------------------------------
+       GAME STATE
+       ------------------------------------------------------------------------ */
+    let currentMeal = 'breakfast';
+    let selectedFoods = [];
+    let practiceCount = 0;
+    let isBeltPaused = false;
+    let beltOffset = 0;
+    let lastFrameTime = null;
+    let plateNodes = [];
+    const PLATE_SPACING = 225;
+
+    let recognition = null;
+    let isRecording = false;
+
+    /* ------------------------------------------------------------------------
+       WEB AUDIO API SOUND EFFECTS (No external audio URLs needed)
+       ------------------------------------------------------------------------ */
+    let audioCtx = null;
+
+    function playChimeSound(type = 'select') {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'select') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          osc.frequency.setValueAtTime(1046.5, now + 0.3);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now);
+          osc.stop(now + 0.56);
+        } else if (type === 'retry') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(349.23, now);
+          osc.frequency.linearRampToValueAtTime(293.66, now + 0.25);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        }
+      } catch (e) {
+        // Ignore audio context restrictions if not yet interacted
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       TEXT-TO-SPEECH PRONUNCIATION HELPER
+       ------------------------------------------------------------------------ */
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = 0.92;
+        utter.pitch = 1.05;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Speech synthesis fallback
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       1. INTRO VIDEO CONTROLS ("shushi staff.mp4")
+       ------------------------------------------------------------------------ */
+    function initIntroPlayback() {
+      const video = document.getElementById('introVideo');
+      const fallback = document.getElementById('videoFallback');
+      const unmuteBtn = document.getElementById('unmuteOverlayBtn');
+      if (!video) return;
+
+      video.addEventListener('error', () => {
+        if (fallback) fallback.classList.remove('hidden');
+        if (unmuteBtn) unmuteBtn.classList.add('hidden');
+      });
+
+      video.addEventListener('loadeddata', () => {
+        window.fileLoadedStatus['shushi staff.mp4'] = true;
+        if (fallback) fallback.classList.add('hidden');
+        if (video.muted && unmuteBtn) {
+          unmuteBtn.classList.remove('hidden');
+        }
+      });
+
+      video.addEventListener('ended', () => {
+        enterRestaurant();
+      });
+
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          if (fallback) fallback.classList.remove('hidden');
+        });
+      }
+    }
+
+    function unmuteIntroVideo() {
+      const video = document.getElementById('introVideo');
+      const unmuteBtn = document.getElementById('unmuteOverlayBtn');
+      if (!video) return;
+      video.muted = false;
+      video.play().catch(() => {});
+      if (unmuteBtn) unmuteBtn.classList.add('hidden');
+    }
+
+    function enterRestaurant() {
+      const introScreen = document.getElementById('introScreen');
+      const video = document.getElementById('introVideo');
+      if (video) {
+        try { video.pause(); } catch (e) {}
+      }
+      if (introScreen) introScreen.classList.add('hidden');
+      playChimeSound('select');
+      speakQuestion();
+    }
+
+    function replayIntro() {
+      const introScreen = document.getElementById('introScreen');
+      const video = document.getElementById('introVideo');
+      if (introScreen) introScreen.classList.remove('hidden');
+      if (video) {
+        video.currentTime = 0;
+        video.play().catch(() => {});
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       2. MEAL SELECTOR (1. Breakfast, 2. Lunch, 3. Dinner)
+       ------------------------------------------------------------------------ */
+    function selectMeal(mealKey) {
+      if (!MEAL_DATA[mealKey]) return;
+      currentMeal = mealKey;
+      const meal = MEAL_DATA[mealKey];
+
+      // Update top button active styles
+      ['breakfast', 'lunch', 'dinner'].forEach(key => {
+        const btn = document.getElementById(`mealBtn-${key}`);
+        if (!btn) return;
+        if (key === mealKey) {
+          btn.className = 'meal-tab group flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-2xl border-2 font-extrabold text-xs sm:text-base transition active:scale-95 shadow-md bg-amber-400 border-white text-stone-950';
+        } else {
+          btn.className = 'meal-tab group flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-2xl border-2 font-extrabold text-xs sm:text-base transition active:scale-95 shadow-md bg-slate-800/90 border-amber-400/50 text-amber-100 hover:bg-slate-700';
+        }
+      });
+
+      // Update Chef Kenji badge and prompt text
+      const badge = document.getElementById('mealBadge');
+      const promptText = document.getElementById('questionPromptText');
+      if (badge) badge.innerHTML = `${meal.emoji} ${meal.num}. ${meal.name}`;
+      if (promptText) {
+        promptText.innerHTML = `"What would you like for <span class="text-red-600 underline decoration-amber-400 decoration-4">${meal.lower}</span>?"`;
+      }
+
+      playChimeSound('select');
+      speakQuestion();
+      updateSentenceUI();
+    }
+
+    function speakQuestion() {
+      const meal = MEAL_DATA[currentMeal];
+      if (meal) speakText(meal.question);
+    }
+
+    /* ------------------------------------------------------------------------
+       3. CONVEYOR BELT PLATES & MULTI-FOOD SELECTION (1 to 3 ITEMS)
+       ------------------------------------------------------------------------ */
+    function buildConveyorPlates() {
+      const track = document.getElementById('platesTrack');
+      if (!track) return;
+      track.innerHTML = '';
+      plateNodes = [];
+
+      // Create two full loops so plates wrap seamlessly across wide iPad screens
+      const loopItems = [...FOOD_ITEMS, ...FOOD_ITEMS];
+
+      loopItems.forEach((food, index) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'absolute top-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer';
+        wrapper.style.width = '185px';
+        wrapper.dataset.foodId = food.id;
+
+        const isSelected = selectedFoods.some(f => f.id === food.id);
+        const imgSrc = (window.customMediaMap && window.customMediaMap[food.id]) ? window.customMediaMap[food.id] : food.file;
+
+        wrapper.innerHTML = `
+          <div class="sushi-plate ${isSelected ? 'sushi-plate-selected' : ''} relative w-36 h-36 sm:w-44 sm:h-44 rounded-full border-4 ${isSelected ? 'border-emerald-500' : 'border-amber-400'} flex flex-col items-center justify-center p-2">
+            ${isSelected ? '<span class="absolute -top-2 -right-2 bg-emerald-500 text-white w-8 h-8 rounded-full border-2 border-white shadow font-black text-sm flex items-center justify-center z-10">✓</span>' : ''}
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 border-stone-200 shadow-inner flex items-center justify-center" style="background-color: ${food.bg};">
+              <img src="${imgSrc}"
+                   alt="${food.label}"
+                   class="w-full h-full object-cover scale-110"
+                   onload="if(window.fileLoadedStatus){window.fileLoadedStatus['${food.file}']=true;}"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div class="hidden w-full h-full items-center justify-center text-5xl sm:text-6xl">${food.emoji}</div>
+            </div>
+            <span class="mt-1 bg-stone-900 text-amber-200 text-xs sm:text-sm font-extrabold px-3 py-0.5 rounded-full shadow">
+              ${food.label}
+            </span>
+          </div>
+        `;
+
+        wrapper.addEventListener('click', () => toggleFoodSelection(food));
+
+        const startX = index * PLATE_SPACING;
+        wrapper.style.transform = `translate3d(${startX}px, -50%, 0)`;
+
+        track.appendChild(wrapper);
+        plateNodes.push({ el: wrapper, x: startX, foodId: food.id });
+      });
+    }
+
+    function animateConveyorBelt(timestamp) {
+      if (!lastFrameTime) lastFrameTime = timestamp;
+      const dt = (timestamp - lastFrameTime) / 1000;
+      lastFrameTime = timestamp;
+
+      if (!isBeltPaused && plateNodes.length > 0) {
+        const speed = 58; // pixels per second
+        const totalSpan = plateNodes.length * PLATE_SPACING;
+
+        plateNodes.forEach(node => {
+          node.x -= speed * dt;
+          if (node.x < -PLATE_SPACING) {
+            node.x += totalSpan;
+          }
+          node.el.style.transform = `translate3d(${node.x}px, -50%, 0)`;
+        });
+      }
+
+      requestAnimationFrame(animateConveyorBelt);
+    }
+
+    function toggleBeltMotion() {
+      isBeltPaused = !isBeltPaused;
+      const trackVisual = document.getElementById('beltTrackVisual');
+      const icon = document.getElementById('beltBtnIcon');
+      const label = document.getElementById('beltBtnLabel');
+
+      if (isBeltPaused) {
+        if (trackVisual) trackVisual.classList.remove('belt-moving');
+        if (icon) icon.textContent = '▶️';
+        if (label) label.textContent = 'Move';
+      } else {
+        if (trackVisual) trackVisual.classList.add('belt-moving');
+        if (icon) icon.textContent = '⏸️';
+        if (label) label.textContent = 'Pause';
+      }
+    }
+
+    function toggleFoodSelection(food) {
+      const existingIndex = selectedFoods.findIndex(item => item.id === food.id);
+
+      if (existingIndex !== -1) {
+        // Deselect if tapped again
+        selectedFoods.splice(existingIndex, 1);
+        playChimeSound('select');
+      } else {
+        if (selectedFoods.length >= 3) {
+          // Replace oldest selection if student already picked 3
+          selectedFoods.shift();
+        }
+        selectedFoods.push(food);
+        playChimeSound('select');
+        speakText(food.spoken);
+      }
+
+      refreshPlateSelectionStyles();
+      updateSentenceUI();
+    }
+
+    function refreshPlateSelectionStyles() {
+      plateNodes.forEach(node => {
+        const isSelected = selectedFoods.some(f => f.id === node.foodId);
+        const plateEl = node.el.querySelector('.sushi-plate');
+        if (!plateEl) return;
+
+        if (isSelected) {
+          plateEl.classList.add('sushi-plate-selected', 'border-emerald-500');
+          plateEl.classList.remove('border-amber-400');
+          if (!plateEl.querySelector('.selected-check')) {
+            const check = document.createElement('span');
+            check.className = 'selected-check absolute -top-2 -right-2 bg-emerald-500 text-white w-8 h-8 rounded-full border-2 border-white shadow font-black text-sm flex items-center justify-center z-10';
+            check.textContent = '✓';
+            plateEl.prepend(check);
+          }
+        } else {
+          plateEl.classList.remove('sushi-plate-selected', 'border-emerald-500');
+          plateEl.classList.add('border-amber-400');
+          const check = plateEl.querySelector('.selected-check');
+          if (check) check.remove();
+        }
+      });
+    }
+
+    function clearSelectedFoods() {
+      selectedFoods = [];
+      playChimeSound('select');
+      refreshPlateSelectionStyles();
+      updateSentenceUI();
+    }
+
+    function formatFoodListForSentence(foods) {
+      const names = foods.map(f => f.spoken);
+      if (names.length === 1) return names[0];
+      if (names.length === 2) return `${names[0]} and ${names[1]}`;
+      return `${names[0]}, ${names[1]}, and ${names[2]}`;
+    }
+
+    function buildTargetSentence() {
+      const mealLower = MEAL_DATA[currentMeal].lower;
+      const foodPhrase = formatFoodListForSentence(selectedFoods);
+      return `I would like some ${foodPhrase} for ${mealLower}.`;
+    }
+
+    function updateSentenceUI() {
+      const countBadge = document.getElementById('selectedCountBadge');
+      const trayChips = document.getElementById('selectedTrayChips');
+      const clearBtn = document.getElementById('clearSelectionBtn');
+      const sentenceCard = document.getElementById('sentencePopOutCard');
+      const sentenceDisplay = document.getElementById('generatedSentenceDisplay');
+      const fingerPointer = document.getElementById('fingerPointer');
+
+      if (countBadge) countBadge.textContent = selectedFoods.length;
+
+      if (selectedFoods.length === 0) {
+        if (trayChips) {
+          trayChips.innerHTML = `<span class="text-xs sm:text-sm text-amber-200/80 font-semibold">🍽️ Your tray is empty — tap 1 to 3 dishes above!</span>`;
+        }
+        if (clearBtn) clearBtn.classList.add('hidden');
+        if (sentenceCard) sentenceCard.classList.add('hidden');
+        if (fingerPointer) fingerPointer.classList.remove('hidden');
+        return;
+      }
+
+      // Hide guiding finger once student starts picking foods
+      if (fingerPointer) fingerPointer.classList.add('hidden');
+      if (clearBtn) clearBtn.classList.remove('hidden');
+
+      if (trayChips) {
+        trayChips.innerHTML = selectedFoods.map((f, i) => `
+          <button onclick="toggleFoodSelection(FOOD_ITEMS.find(item => item.id === '${f.id}'))" class="inline-flex items-center gap-1 bg-amber-400 text-stone-950 font-extrabold text-xs sm:text-sm px-2.5 py-1 rounded-full shadow active:scale-95 transition">
+            <span>${i + 1}. ${f.emoji} ${f.label}</span>
+            <span class="text-red-700 font-black">✕</span>
+          </button>
+        `).join('');
+      }
+
+      const mealLower = MEAL_DATA[currentMeal].lower;
+      const foodPhrase = formatFoodListForSentence(selectedFoods);
+
+      if (sentenceDisplay) {
+        sentenceDisplay.innerHTML = `I would like some <span class="text-red-600 underline decoration-red-300 decoration-4">${escapeHtml(foodPhrase)}</span> for <span class="text-amber-600 underline decoration-amber-300 decoration-4">${escapeHtml(mealLower)}</span>.`;
+      }
+      if (sentenceCard) sentenceCard.classList.remove('hidden');
+    }
+
+    function speakStudentSentence() {
+      if (selectedFoods.length === 0) return;
+      speakText(buildTargetSentence());
+    }
+
+    /* ------------------------------------------------------------------------
+       4. IPAD BATCH MEDIA UPLOADER ("shushi staff.mp4", "staff.jpg", 10 JPGs)
+       ------------------------------------------------------------------------ */
+    function openMediaDrawer() {
+      renderMediaStatusGrid();
+      document.getElementById('mediaDrawer').classList.remove('hidden');
+    }
+
+    function closeMediaDrawer() {
+      document.getElementById('mediaDrawer').classList.add('hidden');
+    }
+
+    function handleBatchFileUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      files.forEach(file => {
+        const lowerName = file.name.toLowerCase();
+        const objectUrl = URL.createObjectURL(file);
+
+        // Match intro video ("shushi staff.mp4")
+        if (file.type.startsWith('video/') || lowerName.endsWith('.mp4') || lowerName.includes('shushi')) {
+          const video = document.getElementById('introVideo');
+          const fallback = document.getElementById('videoFallback');
+          const label = document.getElementById('videoFileNameLabel');
+          window.fileLoadedStatus['shushi staff.mp4'] = true;
+          if (label) label.textContent = file.name;
+          if (video) {
+            video.src = objectUrl;
+            video.muted = false;
+            video.play().catch(() => {});
+          }
+          if (fallback) fallback.classList.add('hidden');
+        }
+
+        // Match staff portrait ("staff.png")
+        if (file.type.startsWith('image/') && (lowerName === 'staff.png' || lowerName === 'staff.jpg' || lowerName.includes('staff'))) {
+          window.customMediaMap.staff = objectUrl;
+          window.fileLoadedStatus['staff.png'] = true;
+          const wrapper = document.getElementById('staffImageWrapper');
+          if (wrapper) {
+            wrapper.innerHTML = `<img id="staffPortraitImg" src="${objectUrl}" alt="Sushi Restaurant Staff Serving Food" class="h-64 sm:h-80 md:h-96 lg:h-[26rem] w-auto object-contain object-bottom scale-110 origin-bottom drop-shadow-[0_14px_26px_rgba(0,0,0,0.42)]" />`;
+          }
+        }
+
+        // Match each of the 10 food JPGs by filename stem
+        FOOD_ITEMS.forEach(food => {
+          const stem = food.file.replace('.jpg', '').toLowerCase();
+          if (file.type.startsWith('image/') && (lowerName === food.file.toLowerCase() || lowerName.includes(stem))) {
+            window.customMediaMap[food.id] = objectUrl;
+            window.fileLoadedStatus[food.file] = true;
+          }
+        });
+      });
+
+      buildConveyorPlates();
+      renderMediaStatusGrid();
+    }
+
+    function renderMediaStatusGrid() {
+      const grid = document.getElementById('mediaStatusGrid');
+      if (!grid) return;
+
+      const entries = Object.entries(window.fileLoadedStatus);
+      grid.innerHTML = entries.map(([filename, loaded]) => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${loaded ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-stone-50 border-stone-200 text-stone-600'} text-xs font-bold">
+          <span class="truncate mr-1">${escapeHtml(filename)}</span>
+          <span>${loaded ? '✅' : '⏳'}</span>
+        </div>
+      `).join('');
+    }
+
+    /* ------------------------------------------------------------------------
+       5. SPEECH RECORDING & AI ACCURACY SCORING
+       ------------------------------------------------------------------------ */
+    function toggleSpeechRecording() {
+      if (selectedFoods.length === 0) return;
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        openTypeFallbackModal();
+        return;
+      }
+
+      if (isRecording && recognition) {
+        try { recognition.stop(); } catch (e) {}
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+      } catch (e) {}
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      const btn = document.getElementById('recordSpeechBtn');
+      const btnIcon = document.getElementById('recordBtnIcon');
+      const btnText = document.getElementById('recordBtnText');
+      const statusLabel = document.getElementById('recordingStatusLabel');
+
+      recognition.onstart = () => {
+        isRecording = true;
+        if (btn) btn.classList.add('recording-active', 'from-red-500', 'to-rose-600');
+        if (btnIcon) btnIcon.textContent = '⏹️';
+        if (btnText) btnText.textContent = 'Listening... Tap to Stop';
+        if (statusLabel) statusLabel.classList.remove('hidden');
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript || '';
+        handleSpeechScore(transcript);
+      };
+
+      recognition.onerror = (event) => {
+        resetRecordButtonUI();
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          openTypeFallbackModal();
+        } else {
+          handleSpeechScore('');
+        }
+      };
+
+      recognition.onend = () => {
+        resetRecordButtonUI();
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        resetRecordButtonUI();
+        openTypeFallbackModal();
+      }
+    }
+
+    function resetRecordButtonUI() {
+      isRecording = false;
+      const btn = document.getElementById('recordSpeechBtn');
+      const btnIcon = document.getElementById('recordBtnIcon');
+      const btnText = document.getElementById('recordBtnText');
+      const statusLabel = document.getElementById('recordingStatusLabel');
+
+      if (btn) btn.classList.remove('recording-active', 'from-red-500', 'to-rose-600');
+      if (btnIcon) btnIcon.textContent = '🎤';
+      if (btnText) btnText.textContent = 'Tap to Speak & Record';
+      if (statusLabel) statusLabel.classList.add('hidden');
+    }
+
+    function openTypeFallbackModal() {
+      const input = document.getElementById('typedSentenceInput');
+      if (input) input.value = '';
+      document.getElementById('typeFallbackModal').classList.remove('hidden');
+      setTimeout(() => input && input.focus(), 80);
+    }
+
+    function closeTypeFallbackModal() {
+      document.getElementById('typeFallbackModal').classList.add('hidden');
+    }
+
+    function submitTypedSentence() {
+      const input = document.getElementById('typedSentenceInput');
+      const text = input ? input.value.trim() : '';
+      closeTypeFallbackModal();
+      handleSpeechScore(text);
+    }
+
+    function closeResultModal(clearSelection) {
+      document.getElementById('resultModal').classList.add('hidden');
+      if (clearSelection) {
+        clearSelectedFoods();
+      }
+    }
+
+    function handleSpeechScore(spokenText) {
+      const targetSentence = buildTargetSentence();
+      const normalize = (str) => str.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim().split(/\s+/).filter(Boolean);
+
+      const targetWords = normalize(targetSentence);
+      const spokenWords = normalize(spokenText);
+
+      if (targetWords.length === 0) return;
+
+      let matchedCount = 0;
+      const spokenPool = [...spokenWords];
+      targetWords.forEach(word => {
+        const idx = spokenPool.indexOf(word);
+        if (idx !== -1) {
+          matchedCount++;
+          spokenPool.splice(idx, 1);
+        }
+      });
+
+      const accuracy = Math.min(100, Math.round((matchedCount / targetWords.length) * 100));
+      const isGoodJob = accuracy > 60;
+
+      const resultModal = document.getElementById('resultModal');
+      const resultBox = document.getElementById('resultBox');
+      const resultEmoji = document.getElementById('resultEmoji');
+      const resultTitle = document.getElementById('resultTitle');
+      const resultAccuracy = document.getElementById('resultAccuracy');
+      const resultHeard = document.getElementById('resultHeard');
+
+      if (resultAccuracy) resultAccuracy.textContent = accuracy + '%';
+      if (resultHeard) resultHeard.textContent = spokenText || '(No speech detected)';
+
+      if (isGoodJob) {
+        playChimeSound('success');
+        practiceCount += 1;
+        document.getElementById('practiceCount').textContent = practiceCount;
+
+        // Sync score to Firebase Realtime Database Live Ranking Dashboard
+        syncStudentScoreToFirebase(accuracy);
+
+        if (resultBox) {
+          resultBox.className = 'animate-modal-pop bg-white border-4 border-emerald-500 rounded-3xl w-full max-w-md p-6 text-center shadow-2xl';
+        }
+        if (resultEmoji) resultEmoji.textContent = '🎉⭐🍣';
+        if (resultTitle) {
+          resultTitle.textContent = 'Good job!';
+          resultTitle.className = 'text-3xl sm:text-4xl font-black text-emerald-600 mb-1';
+        }
+      } else {
+        playChimeSound('retry');
+        if (resultBox) {
+          resultBox.className = 'animate-modal-pop bg-white border-4 border-amber-500 rounded-3xl w-full max-w-md p-6 text-center shadow-2xl';
+        }
+        if (resultEmoji) resultEmoji.textContent = '💪🎤';
+        if (resultTitle) {
+          resultTitle.textContent = 'Try again!';
+          resultTitle.className = 'text-3xl sm:text-4xl font-black text-amber-600 mb-1';
+        }
+      }
+
+      if (resultModal) resultModal.classList.remove('hidden');
+    }
+
+    /* ------------------------------------------------------------------------
+       6. FIREBASE REALTIME DATABASE LIVE RANKING DASHBOARD & CLEAR ALL
+       ------------------------------------------------------------------------ */
+    function updateStudentNameDisplays() {
+      const headerEl = document.getElementById('headerStudentName');
+      const modalEl = document.getElementById('rankingCurrentName');
+      if (headerEl) headerEl.textContent = studentName;
+      if (modalEl) modalEl.textContent = studentName;
+    }
+
+    function openStudentNameModal() {
+      const input = document.getElementById('studentNameInput');
+      if (input) input.value = studentName;
+      document.getElementById('studentNameModal').classList.remove('hidden');
+      setTimeout(() => input && input.focus(), 80);
+    }
+
+    function closeStudentNameModal() {
+      document.getElementById('studentNameModal').classList.add('hidden');
+    }
+
+    function saveStudentName() {
+      const input = document.getElementById('studentNameInput');
+      const cleaned = (input ? input.value : '').trim();
+      if (cleaned) {
+        studentName = cleaned;
+        updateStudentNameDisplays();
+        if (practiceCount > 0) {
+          syncStudentScoreToFirebase(null);
+        }
+      }
+      closeStudentNameModal();
+      playChimeSound('select');
+    }
+
+    async function syncStudentScoreToFirebase(latestAccuracy) {
+      try {
+        const recordUrl = `${FIREBASE_RTDB_URL}/rankings/${encodeURIComponent(studentSessionId)}.json`;
+        const payload = {
+          id: studentSessionId,
+          name: studentName,
+          stars: practiceCount,
+          lastAccuracy: latestAccuracy !== null ? latestAccuracy : 100,
+          meal: currentMeal,
+          updatedAt: Date.now()
+        };
+        await fetch(recordUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!document.getElementById('rankingModal').classList.contains('hidden')) {
+          fetchLiveRankings();
+        }
+      } catch (err) {
+        console.warn('Unable to sync ranking score:', err);
+      }
+    }
+
+    function openRankingModal() {
+      updateStudentNameDisplays();
+      document.getElementById('rankingModal').classList.remove('hidden');
+      fetchLiveRankings();
+      if (rankingPollTimer) clearInterval(rankingPollTimer);
+      rankingPollTimer = setInterval(fetchLiveRankings, 3000);
+    }
+
+    function closeRankingModal() {
+      document.getElementById('rankingModal').classList.add('hidden');
+      if (rankingPollTimer) {
+        clearInterval(rankingPollTimer);
+        rankingPollTimer = null;
+      }
+    }
+
+    async function fetchLiveRankings() {
+      const container = document.getElementById('rankingListContainer');
+      const updatedLabel = document.getElementById('rankingLastUpdated');
+      if (!container) return;
+
+      try {
+        const res = await fetch(`${FIREBASE_RTDB_URL}/rankings.json`);
+        if (!res.ok) throw new Error('Network error');
+        const data = await res.json();
+
+        const entries = data
+          ? Object.values(data).filter(item => item && typeof item === 'object')
+          : [];
+
+        entries.sort((a, b) => {
+          const starDiff = (Number(b.stars) || 0) - (Number(a.stars) || 0);
+          if (starDiff !== 0) return starDiff;
+          return (Number(b.lastAccuracy) || 0) - (Number(a.lastAccuracy) || 0);
+        });
+
+        if (updatedLabel) {
+          updatedLabel.textContent = `Updated at ${new Date().toLocaleTimeString()}`;
+        }
+
+        if (entries.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-10 px-4 bg-white rounded-2xl border-2 border-dashed border-stone-300">
+              <div class="text-5xl mb-2">🍣🏆</div>
+              <p class="text-base sm:text-lg font-black text-stone-700">No scores yet!</p>
+              <p class="text-xs sm:text-sm text-stone-500 font-semibold mt-1">
+                Complete an oral practice sentence with over 60% accuracy to appear on the live leaderboard!
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = entries.map((entry, idx) => {
+          const rank = idx + 1;
+          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+          const isMe = entry.id === studentSessionId;
+          const rowBorder = rank === 1
+            ? 'border-amber-400 bg-amber-50/90'
+            : isMe
+            ? 'border-emerald-400 bg-emerald-50/80'
+            : 'border-stone-200 bg-white';
+
+          return `
+            <div class="flex items-center justify-between px-4 py-3 rounded-2xl border-2 ${rowBorder} shadow-sm">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-full bg-stone-900 text-amber-300 font-black text-sm sm:text-base flex items-center justify-center shrink-0">
+                  ${medal}
+                </span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-black text-stone-900 text-sm sm:text-base truncate">${escapeHtml(entry.name || 'Student')}</span>
+                    ${isMe ? '<span class="bg-emerald-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">YOU</span>' : ''}
+                  </div>
+                  <div class="text-[11px] font-semibold text-stone-500">
+                    Best/Last Accuracy: <span class="text-emerald-700 font-extrabold">${Number(entry.lastAccuracy) || 0}%</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 bg-amber-400/25 border border-amber-400 px-3 py-1.5 rounded-xl shrink-0">
+                <span class="text-lg">⭐</span>
+                <span class="font-black text-stone-900 text-base sm:text-lg">${Number(entry.stars) || 0}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 bg-red-50 rounded-2xl border-2 border-red-200 text-red-700 font-bold text-sm">
+            ⚠️ Could not reach the ranking database. Check your internet connection and tap Refresh.
+          </div>
+        `;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function openClearConfirmModal() {
+      playChimeSound('select');
+      document.getElementById('clearConfirmModal').classList.remove('hidden');
+    }
+
+    function closeClearConfirmModal() {
+      document.getElementById('clearConfirmModal').classList.add('hidden');
+    }
+
+    async function executeClearAllRankings() {
+      const btn = document.getElementById('confirmClearAllBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Clearing...';
+      }
+
+      try {
+        await fetch(`${FIREBASE_RTDB_URL}/rankings.json`, {
+          method: 'DELETE'
+        });
+
+        practiceCount = 0;
+        const starsEl = document.getElementById('practiceCount');
+        if (starsEl) starsEl.textContent = '0';
+
+        playChimeSound('select');
+        closeClearConfirmModal();
+        await fetchLiveRankings();
+      } catch (err) {
+        closeClearConfirmModal();
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Yes, Clear All';
+        }
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       INITIALIZATION ON WINDOW LOAD
+       ------------------------------------------------------------------------ */
+    window.onload = function () {
+      updateStudentNameDisplays();
+      buildConveyorPlates();
+      renderMediaStatusGrid();
+      initIntroPlayback();
+      requestAnimationFrame(animateConveyorBelt);
+    };
+  </script>
+</body>
+</html>
