@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Neon Beat Piano Adventure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Kid-Friendly Neon Theme & Touch Optimizations */
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            margin: 0;
+            padding: 0;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            padding-left: env(safe-area-inset-left, 0px);
+            padding-right: env(safe-area-inset-right, 0px);
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 20%, #2a0845 0%, #120428 50%, #070112 100%);
+            color: #ffffff;
+            height: 100vh;
+            height: 100dvh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            overscroll-behavior: none;
+        }
+
+        /* Animated Neon Shining Background */
+        .neon-bg-stars {
+            position: fixed;
+            inset: -60px;
+            pointer-events: none;
+            z-index: 0;
+            background-image: 
+                radial-gradient(3.5px 3.5px at 20px 30px, #ff00ff, rgba(0,0,0,0)),
+                radial-gradient(3.5px 3.5px at 40px 70px, #00ffff, rgba(0,0,0,0)),
+                radial-gradient(4.5px 4.5px at 90px 40px, #ffff00, rgba(0,0,0,0)),
+                radial-gradient(3.5px 3.5px at 160px 120px, #00ff88, rgba(0,0,0,0)),
+                radial-gradient(4.5px 4.5px at 130px 25px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(3.5px 3.5px at 70px 150px, #ff66cc, rgba(0,0,0,0)),
+                radial-gradient(4.5px 4.5px at 185px 85px, #ffe600, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 190px 190px;
+            animation: starsDrift 14s linear infinite, twinkle 2.4s infinite alternate ease-in-out;
+            opacity: 0.95;
+        }
+
+        /* Glowing Neon Lamps Overlay */
+        .neon-lamps-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .neon-lamp {
+            position: absolute;
+            border-radius: 9999px;
+            filter: blur(1.5px);
+            animation: lampMove 7s infinite alternate ease-in-out;
+        }
+
+        .moving-star {
+            position: absolute;
+            animation: starGlide 9s infinite alternate ease-in-out;
+        }
+
+        @keyframes starsDrift {
+            0% { background-position: 0px 0px; }
+            100% { background-position: 190px 380px; }
+        }
+
+        @keyframes lampMove {
+            0% { transform: translate(0px, 0px) scale(0.95); opacity: 0.7; }
+            50% { transform: translate(26px, -24px) scale(1.1); opacity: 1; }
+            100% { transform: translate(-22px, 18px) scale(1.0); opacity: 0.8; }
+        }
+
+        @keyframes starGlide {
+            0% { transform: translate(0px, 0px) rotate(0deg) scale(0.9); opacity: 0.65; }
+            50% { transform: translate(-28px, 22px) rotate(25deg) scale(1.2); opacity: 1; }
+            100% { transform: translate(24px, -18px) rotate(-20deg) scale(0.95); opacity: 0.75; }
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.55; }
+            100% { opacity: 1; }
+        }
+
+        .neon-glow-text {
+            text-shadow: 0 0 10px #ff00de, 0 0 20px #ff00de, 0 0 40px #00ffff;
+        }
+
+        .neon-box {
+            background: rgba(25, 10, 55, 0.85);
+            border: 3px solid #00ffff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5), inset 0 0 15px rgba(255, 0, 222, 0.3);
+            backdrop-filter: blur(8px);
+        }
+
+        /* Piano Keys Styling */
+        .piano-key {
+            transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.1s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .piano-key.active {
+            transform: translateY(6px) scale(0.98);
+            filter: brightness(1.4);
+        }
+
+        .key-lane-0 { border-color: #ff2a85; box-shadow: 0 0 15px rgba(255, 42, 133, 0.6); }
+        .key-lane-1 { border-color: #ffdd00; box-shadow: 0 0 15px rgba(255, 221, 0, 0.6); }
+        .key-lane-2 { border-color: #00ff88; box-shadow: 0 0 15px rgba(0, 255, 136, 0.6); }
+        .key-lane-3 { border-color: #00e1ff; box-shadow: 0 0 15px rgba(0, 225, 255, 0.6); }
+
+        .key-lane-0.active { background: linear-gradient(180deg, rgba(255,42,133,0.4) 0%, #ff2a85 100%); box-shadow: 0 0 30px #ff2a85; }
+        .key-lane-1.active { background: linear-gradient(180deg, rgba(255,221,0,0.4) 0%, #ffdd00 100%); box-shadow: 0 0 30px #ffdd00; }
+        .key-lane-2.active { background: linear-gradient(180deg, rgba(0,255,136,0.4) 0%, #00ff88 100%); box-shadow: 0 0 30px #00ff88; }
+        .key-lane-3.active { background: linear-gradient(180deg, rgba(0,225,255,0.4) 0%, #00e1ff 100%); box-shadow: 0 0 30px #00e1ff; }
+
+        /* Pulse animation for cue words */
+        @keyframes lyricPop {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .lyric-pop {
+            animation: lyricPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes congratsBounce {
+            0% { transform: scale(0.5) translateY(-20px); opacity: 0; }
+            60% { transform: scale(1.1) translateY(0); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .congrats-box-anim {
+            animation: congratsBounce 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Custom Button Styling */
+        .btn-candy {
+            background: linear-gradient(135deg, #ff007f 0%, #7928ca 100%);
+            border: 3px solid #ffffff;
+            box-shadow: 0 6px 0 #4a0e78, 0 0 20px rgba(255, 0, 127, 0.7);
+            transition: all 0.1s ease;
+        }
+        .btn-candy:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #4a0e78, 0 0 15px rgba(255, 0, 127, 0.9);
+        }
+        .btn-candy:disabled {
+            opacity: 0.5;
+            filter: grayscale(0.7);
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="neon-bg-stars"></div>
+
+    <!-- Moving Shining Neon Lamps & Moving Twinkling Stars Layer -->
+    <div class="neon-lamps-layer">
+        <!-- Moving Glowing Neon Lamps -->
+        <div class="neon-lamp w-14 h-14 bg-yellow-300/35 border-2 border-yellow-200 shadow-[0_0_38px_#ffdd00]" style="top: 8%; left: 6%; animation-delay: 0s;"></div>
+        <div class="neon-lamp w-16 h-16 bg-pink-500/35 border-2 border-pink-300 shadow-[0_0_42px_#ff2a85]" style="top: 12%; right: 7%; animation-delay: 1.1s;"></div>
+        <div class="neon-lamp w-12 h-12 bg-cyan-400/35 border-2 border-cyan-200 shadow-[0_0_38px_#00ffff]" style="top: 38%; left: 3%; animation-delay: 2.0s;"></div>
+        <div class="neon-lamp w-14 h-14 bg-emerald-400/35 border-2 border-emerald-200 shadow-[0_0_38px_#00ff88]" style="top: 44%; right: 4%; animation-delay: 2.8s;"></div>
+        <div class="neon-lamp w-16 h-16 bg-amber-300/35 border-2 border-amber-200 shadow-[0_0_42px_#ffaa00]" style="bottom: 24%; left: 5%; animation-delay: 0.7s;"></div>
+        <div class="neon-lamp w-14 h-14 bg-fuchsia-400/35 border-2 border-fuchsia-200 shadow-[0_0_38px_#ff00de]" style="bottom: 26%; right: 5%; animation-delay: 1.9s;"></div>
+        <div class="neon-lamp w-12 h-12 bg-sky-300/35 border-2 border-sky-200 shadow-[0_0_35px_#38bdf8]" style="top: 22%; left: 46%; animation-delay: 1.5s;"></div>
+        <div class="neon-lamp w-12 h-12 bg-rose-400/35 border-2 border-rose-200 shadow-[0_0_35px_#fb7185]" style="bottom: 34%; right: 42%; animation-delay: 2.4s;"></div>
+
+        <!-- Many Moving Shining Stars -->
+        <div class="moving-star text-yellow-300 text-2xl drop-shadow-[0_0_12px_#ffdd00]" style="top: 10%; left: 22%; animation-delay: 0.2s;">✦</div>
+        <div class="moving-star text-cyan-300 text-3xl drop-shadow-[0_0_14px_#00ffff]" style="top: 18%; right: 22%; animation-delay: 1.3s;">★</div>
+        <div class="moving-star text-pink-300 text-2xl drop-shadow-[0_0_12px_#ff2a85]" style="bottom: 36%; left: 28%; animation-delay: 2.1s;">✧</div>
+        <div class="moving-star text-yellow-200 text-3xl drop-shadow-[0_0_15px_#ffff00]" style="bottom: 40%; right: 26%; animation-delay: 0.8s;">★</div>
+        <div class="moving-star text-emerald-300 text-2xl drop-shadow-[0_0_12px_#00ff88]" style="top: 30%; left: 15%; animation-delay: 1.7s;">✦</div>
+        <div class="moving-star text-fuchsia-300 text-3xl drop-shadow-[0_0_14px_#ff00de]" style="top: 32%; right: 16%; animation-delay: 2.5s;">★</div>
+        <div class="moving-star text-amber-200 text-2xl drop-shadow-[0_0_12px_#ffaa00]" style="top: 52%; left: 36%; animation-delay: 1.0s;">✧</div>
+        <div class="moving-star text-cyan-200 text-2xl drop-shadow-[0_0_12px_#00e1ff]" style="top: 48%; right: 35%; animation-delay: 2.9s;">✦</div>
+    </div>
+
+    <!-- Top Header / HUD -->
+    <header class="relative z-10 flex items-center justify-between px-4 py-2 sm:px-8 sm:py-3 bg-black/40 border-b-2 border-cyan-400/50">
+        <div class="flex items-center gap-2 sm:gap-3">
+            <span class="text-2xl sm:text-3xl">🎹</span>
+            <div>
+                <h1 class="text-lg sm:text-2xl font-bold tracking-wide text-cyan-300 neon-glow-text leading-tight">
+                    NEON BEAT PIANO
+                </h1>
+                <p id="hudLevelBadge" class="text-xs sm:text-sm text-yellow-300 font-semibold">
+                    Select a Level to Start!
+                </p>
+            </div>
+        </div>
+
+        <!-- Score & Accuracy HUD -->
+        <div class="flex items-center gap-3 sm:gap-6">
+            <div class="text-center bg-purple-950/80 px-3 py-1 rounded-2xl border-2 border-cyan-400">
+                <div class="text-[10px] sm:text-xs text-cyan-200 uppercase">Song Time</div>
+                <div id="hudTime" class="text-base sm:text-xl font-bold text-cyan-300">0:00</div>
+            </div>
+            <div class="text-center bg-purple-950/80 px-3 py-1 rounded-2xl border-2 border-pink-400">
+                <div class="text-[10px] sm:text-xs text-pink-200 uppercase">Score / Goal</div>
+                <div id="hudScore" class="text-base sm:text-xl font-bold text-white">0 / 100</div>
+            </div>
+            <div class="text-center bg-purple-950/80 px-3 py-1 rounded-2xl border-2 border-green-400">
+                <div class="text-[10px] sm:text-xs text-green-200 uppercase">Accuracy</div>
+                <div id="hudAccuracy" class="text-base sm:text-xl font-bold text-green-300">100%</div>
+            </div>
+            <button id="btnMenu" class="hidden px-3 py-2 rounded-xl bg-cyan-500/20 border-2 border-cyan-300 text-cyan-200 font-bold text-xs sm:text-sm active:scale-95">
+                Menu
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Game Container -->
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-between w-full max-w-6xl mx-auto px-2.5 sm:px-4 pb-6 sm:pb-5 pt-1.5 sm:pt-2 overflow-hidden">
+
+        <!-- Live Lyric / Beat Cue Banner -->
+        <div id="lyricBanner" class="w-full py-1.5 sm:py-2 px-3 sm:px-4 rounded-2xl neon-box text-center mb-1.5 sm:mb-2 flex flex-col items-center justify-center min-h-[58px] sm:min-h-[80px]">
+            <span id="cueSubtitle" class="text-[11px] sm:text-sm text-cyan-300 uppercase tracking-wider font-semibold">
+                aespa.wav Audio Loaded & Ready!
+            </span>
+            <div id="cueMainText" class="text-lg sm:text-3xl font-extrabold text-yellow-300 tracking-wide mt-0.5 drop-shadow-[0_0_10px_rgba(255,221,0,0.8)]">
+                🍋 LEMONADE & JINGLE BELL ROCK 🎄
+            </div>
+        </div>
+
+        <!-- Play Area + Right-Side Congrats Panel Wrapper -->
+        <div class="w-full flex-1 flex flex-col md:flex-row items-stretch justify-center gap-2 sm:gap-3 overflow-hidden">
+
+            <!-- Left/Center Column: Falling Lanes & Touch Piano Keys -->
+            <div class="flex-1 flex flex-col min-w-0 overflow-hidden pb-2 sm:pb-1">
+                <!-- Interactive Canvas Area for Falling Notes -->
+                <div id="canvasWrapper" class="relative w-full flex-1 rounded-3xl overflow-hidden border-4 border-purple-400/70 bg-black/50 shadow-[0_0_30px_rgba(168,85,247,0.4)]">
+                    <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+                    <!-- Floating Hit Feedback Text -->
+                    <div id="feedbackOverlay" class="pointer-events-none absolute inset-0 flex items-center justify-center"></div>
+                </div>
+
+                <!-- Bottom Touch Piano Keys (Raised comfortably above mobile bottom gesture bar for iPhone & Android) -->
+                <div id="pianoDeck" role="group" aria-label="Piano Beat Keys" class="w-full h-28 sm:h-36 mt-2.5 mb-3 sm:mb-1 grid grid-cols-4 gap-2 sm:gap-3">
+                    <button type="button" aria-label="Lane 1 DO" data-lane="0" class="piano-key key-lane-0 rounded-2xl sm:rounded-3xl bg-purple-950/95 border-4 flex flex-col items-center justify-center py-2 active:outline-none">
+                        <span class="text-2xl sm:text-3xl mb-0.5">🍋</span>
+                        <span class="text-xs sm:text-sm font-bold text-pink-300">DO</span>
+                    </button>
+                    <button type="button" aria-label="Lane 2 RE" data-lane="1" class="piano-key key-lane-1 rounded-2xl sm:rounded-3xl bg-purple-950/95 border-4 flex flex-col items-center justify-center py-2 active:outline-none">
+                        <span class="text-2xl sm:text-3xl mb-0.5">🔔</span>
+                        <span class="text-xs sm:text-sm font-bold text-yellow-300">RE</span>
+                    </button>
+                    <button type="button" aria-label="Lane 3 MI" data-lane="2" class="piano-key key-lane-2 rounded-2xl sm:rounded-3xl bg-purple-950/95 border-4 flex flex-col items-center justify-center py-2 active:outline-none">
+                        <span class="text-2xl sm:text-3xl mb-0.5">⭐</span>
+                        <span class="text-xs sm:text-sm font-bold text-green-300">MI</span>
+                    </button>
+                    <button type="button" aria-label="Lane 4 SO" data-lane="3" class="piano-key key-lane-3 rounded-2xl sm:rounded-3xl bg-purple-950/95 border-4 flex flex-col items-center justify-center py-2 active:outline-none">
+                        <span class="text-2xl sm:text-3xl mb-0.5">🎸</span>
+                        <span class="text-xs sm:text-sm font-bold text-cyan-300">SO</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right-Side "Congrats" Box (Positioned outside the piano & lanes) -->
+            <aside id="congratsBox" class="hidden shrink-0 md:w-64 lg:w-72 px-5 py-4 rounded-3xl bg-gradient-to-b from-green-500 via-emerald-400 to-cyan-500 border-4 border-white shadow-[0_0_30px_rgba(0,255,136,0.95)] text-center congrats-box-anim flex flex-col items-center justify-center gap-2">
+                <div class="text-3xl sm:text-4xl">🎉🏆🎉</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-purple-950 drop-shadow-sm leading-tight">
+                    Congrats!! You did it!
+                </div>
+                <div id="congratsSubtext" class="text-xs sm:text-sm font-bold text-purple-900">
+                    You reached the required accuracy!
+                </div>
+                <button id="btnCongratsPlayAgain" class="mt-2 px-5 py-2.5 rounded-2xl bg-purple-950 text-yellow-300 border-2 border-white font-extrabold text-sm sm:text-base shadow-lg active:scale-95 transition">
+                    Play Again 🔄
+                </button>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Start / Level Selection Modal -->
+    <div id="startModal" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="neon-box rounded-3xl p-5 sm:p-8 max-w-xl w-full text-center flex flex-col gap-4 max-h-[95vh] overflow-y-auto">
+            <!-- Game Title Banner -->
+            <div class="flex flex-col items-center">
+                <div class="text-3xl sm:text-4xl mb-1">✨🎹✨</div>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-yellow-300 to-cyan-300">
+                    Neon Beat Piano
+                </h2>
+                <p class="text-xs sm:text-sm text-cyan-200 font-semibold mt-0.5">
+                    Tap the glowing piano keys at the bottom to the beat!
+                </p>
+            </div>
+
+            <!-- Audio File Uploader for aespa.wav / babymonster.wav -->
+            <div class="bg-purple-900/60 border-2 border-dashed border-green-400 rounded-2xl p-3 sm:p-4 flex flex-col gap-2.5">
+                <!-- Song Selector Tabs -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="btnSong1" onclick="selectSong('aespa')" class="py-2 px-3 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 border-2 border-yellow-300 font-extrabold text-xs sm:text-sm text-white shadow-[0_0_12px_rgba(255,221,0,0.6)] transition">
+                        🎵 Song 1: aespa.wav
+                    </button>
+                    <button type="button" id="btnSong2" onclick="selectSong('babymonster')" class="py-2 px-3 rounded-xl bg-purple-950/80 border-2 border-purple-400/60 font-bold text-xs sm:text-sm text-cyan-200 hover:border-cyan-300 transition">
+                        🎄 Song 2: babymonster.wav
+                    </button>
+                </div>
+
+                <label for="audioUpload" class="cursor-pointer flex flex-col items-center justify-center gap-1 pt-1">
+                    <span class="text-2xl">🎧</span>
+                    <span id="uploadLabel" class="text-sm sm:text-base font-bold text-green-300">
+                        ✅ Active Song: aespa.wav (Ready to Play!)
+                    </span>
+                    <span id="uploadStatus" class="text-xs text-cyan-200">
+                        (Tap here to upload/swap your audio file if needed)
+                    </span>
+                </label>
+                <input type="file" id="audioUpload" accept="audio/*,.wav,.mp3" class="hidden">
+            </div>
+
+            <!-- Cue Timing Calibration Slider (Helpful if aespa.wav has an intro) -->
+            <div class="bg-black/40 rounded-2xl p-3 border border-purple-400/40 text-left">
+                <div class="flex justify-between items-center text-xs sm:text-sm text-pink-200 font-semibold mb-1">
+                    <span>⏱️ Song Cue Start Delay (Sync to Vocals):</span>
+                    <span id="delayValue" class="text-yellow-300 font-bold">0.0s</span>
+                </div>
+                <input type="range" id="cueDelaySlider" min="0" max="15" step="0.5" value="0" class="w-full accent-pink-500 h-2 bg-purple-800 rounded-lg cursor-pointer">
+            </div>
+
+            <!-- Music Playback Speed Selector (0.75x, 1x, 1.25x) -->
+            <div class="bg-black/40 rounded-2xl p-3 border border-cyan-400/40 text-left">
+                <div class="flex justify-between items-center text-xs sm:text-sm text-cyan-200 font-semibold mb-2">
+                    <span>⚡ Music Playback Speed:</span>
+                    <span id="speedValue" class="text-yellow-300 font-bold">1x (Normal)</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" data-speed="0.75" onclick="setPlaybackSpeed(0.75)" class="speed-btn py-2 px-3 rounded-xl bg-purple-950/80 border-2 border-purple-400/60 font-bold text-xs sm:text-sm text-cyan-200 hover:border-cyan-300 active:scale-95 transition">
+                        🐢 0.75x
+                    </button>
+                    <button type="button" data-speed="1" onclick="setPlaybackSpeed(1)" class="speed-btn py-2 px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 border-2 border-yellow-300 font-extrabold text-xs sm:text-sm text-white shadow-[0_0_12px_rgba(0,255,255,0.6)] active:scale-95 transition">
+                        🎵 1x
+                    </button>
+                    <button type="button" data-speed="1.25" onclick="setPlaybackSpeed(1.25)" class="speed-btn py-2 px-3 rounded-xl bg-purple-950/80 border-2 border-purple-400/60 font-bold text-xs sm:text-sm text-cyan-200 hover:border-cyan-300 active:scale-95 transition">
+                        🚀 1.25x
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3 Level Selection Cards -->
+            <div class="grid grid-cols-1 gap-3 text-left">
+                <!-- Level 1 -->
+                <button onclick="selectLevel(1)" class="p-3 sm:p-4 rounded-2xl bg-gradient-to-r from-pink-600/80 to-purple-800/80 border-2 border-pink-300 hover:scale-[1.02] active:scale-95 transition flex items-center justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span class="px-3.5 py-1 rounded-xl bg-yellow-400 text-purple-950 font-black text-lg sm:text-2xl shadow-md tracking-wide">LEVEL 1 <span class="text-base sm:text-xl font-extrabold">（低年級）</span></span>
+                            <span class="font-bold text-base sm:text-lg text-white">Easy Groove 🌟</span>
+                        </div>
+                        <p id="level1Desc" class="text-xs sm:text-sm text-pink-100 mt-1.5">
+                            Hit on: <strong class="text-yellow-300">"Le - mon - ade"</strong> & <strong class="text-cyan-300">"Jin-gle bell rocks"</strong> + practice notes (1–3 pts/note)
+                        </p>
+                    </div>
+                    <div class="text-right shrink-0 ml-2">
+                        <span class="block text-xs text-pink-200">Goal</span>
+                        <span class="text-lg sm:text-xl font-extrabold text-green-300">100 pts</span>
+                    </div>
+                </button>
+
+                <!-- Level 2 -->
+                <button onclick="selectLevel(2)" class="p-3 sm:p-4 rounded-2xl bg-gradient-to-r from-cyan-600/80 to-blue-900/80 border-2 border-cyan-300 hover:scale-[1.02] active:scale-95 transition flex items-center justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span class="px-3.5 py-1 rounded-xl bg-cyan-300 text-blue-950 font-black text-lg sm:text-2xl shadow-md tracking-wide">LEVEL 2 <span class="text-base sm:text-xl font-extrabold">（中年級）</span></span>
+                            <span class="font-bold text-base sm:text-lg text-white">Rhythm Star 🚀</span>
+                        </div>
+                        <p id="level2Desc" class="text-xs sm:text-sm text-cyan-100 mt-1.5">
+                            Hit on: <strong class="text-yellow-300">"I'll make it LEMONADE"</strong> & <strong class="text-pink-300">"Jingle bell, jingle bell, jingle bell rock"</strong> (1–3 pts/note)
+                        </p>
+                    </div>
+                    <div class="text-right shrink-0 ml-2">
+                        <span class="block text-xs text-cyan-200">Goal</span>
+                        <span class="text-lg sm:text-xl font-extrabold text-green-300">150 pts</span>
+                    </div>
+                </button>
+
+                <!-- Level 3 -->
+                <button onclick="selectLevel(3)" class="p-3 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-500/80 to-red-800/80 border-2 border-yellow-300 hover:scale-[1.02] active:scale-95 transition flex items-center justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span class="px-3.5 py-1 rounded-xl bg-red-500 text-white font-black text-lg sm:text-2xl shadow-md tracking-wide">LEVEL 3 <span class="text-base sm:text-xl font-extrabold">（高年級）</span></span>
+                            <span class="font-bold text-base sm:text-lg text-white">Super Master 👑</span>
+                        </div>
+                        <p id="level3Desc" class="text-xs sm:text-sm text-yellow-100 mt-1.5">
+                            Hit on: <strong class="text-yellow-300">"I'll make it LEMONADE"</strong> & <strong class="text-cyan-300">"Jingle bell, jingle bell, jingle bell rock"</strong> (1–3 pts/note)
+                        </p>
+                    </div>
+                    <div class="text-right shrink-0 ml-2">
+                        <span class="block text-xs text-yellow-200">Goal</span>
+                        <span class="text-lg sm:text-xl font-extrabold text-yellow-300">200 pts</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- End of Level Results Modal -->
+    <div id="resultModal" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+        <div class="neon-box rounded-3xl p-6 sm:p-8 max-w-md w-full text-center flex flex-col items-center gap-4">
+            <div id="resultEmoji" class="text-6xl">🎉</div>
+            <h2 id="resultTitle" class="text-3xl font-extrabold text-yellow-300">Level Complete!</h2>
+            <p id="resultMessage" class="text-base text-cyan-200">Awesome rhythm skills!</p>
+
+            <div class="w-full grid grid-cols-2 gap-3 bg-purple-950/80 p-4 rounded-2xl border-2 border-pink-400">
+                <div>
+                    <div class="text-xs text-pink-200 uppercase">Your Score</div>
+                    <div id="resultScore" class="text-3xl font-extrabold text-green-400">100 pts</div>
+                </div>
+                <div>
+                    <div class="text-xs text-pink-200 uppercase">Target Needed</div>
+                    <div id="resultTarget" class="text-3xl font-extrabold text-yellow-300">100 pts</div>
+                </div>
+            </div>
+
+            <div class="flex gap-3 w-full mt-2">
+                <button id="btnRetry" class="flex-1 py-3 px-4 rounded-2xl bg-purple-700 border-2 border-purple-300 font-bold text-white active:scale-95">
+                    Try Again 🔄
+                </button>
+                <button id="btnNextLevel" class="flex-1 py-3 px-4 rounded-2xl btn-candy font-bold text-white">
+                    Next Level ➡️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="bgAudio" preload="auto"></audio>
+
+    <script>
+        /**
+         * Neon Beat Piano Adventure
+         * Mobile & iPad-optimized interactive rhythm game with Song 1 (aespa.wav)
+         * and Song 2 (babymonster.wav), multi-touch support, and 3 progressive levels.
+         */
+
+        // --- Song Library (Song 1: aespa.wav | Song 2: babymonster.wav) ---
+        const SONGS = {
+            aespa: {
+                id: "aespa",
+                title: "aespa.wav",
+                src: "aespa.wav",
+                bannerPreview: "🍋 LEMONADE & JINGLE BELL ROCK 🎄",
+                descriptions: {
+                    1: 'Hit on: <strong class="text-yellow-300">"Le - mon - ade"</strong> & <strong class="text-cyan-300">"Jin-gle bell rocks"</strong> + practice notes (1–3 pts/note)',
+                    2: 'Hit on: <strong class="text-yellow-300">"I\'ll make it LEMONADE"</strong> & <strong class="text-pink-300">"Jingle bell, jingle bell, jingle bell rock"</strong> (1–3 pts/note)',
+                    3: 'Hit on: <strong class="text-yellow-300">"I\'ll make it LEMONADE"</strong> & <strong class="text-cyan-300">"Jingle bell, jingle bell, jingle bell rock"</strong> (1–3 pts/note)'
+                },
+                levels: {
+                    1: {
+                        id: 1,
+                        name: "Level 1（低年級）: Easy Groove",
+                        targetScore: 100,
+                        noteSpeed: 195,
+                        hitWindow: 0.42,
+                        cues: [
+                            { time: 2.0, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 3.5, lane: 1, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 5.0, lane: 2, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 6.5, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 8.0, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 9.5, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 11.0, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 12.5, lane: 3, word: "🎶", phrase: "Get Ready for Lemonade! 🍋", isPractice: true },
+
+                            { time: 15.1, lane: 0, word: "🍋 Le-", phrase: "Hit 1/2: Le - mon - ade!" },
+                            { time: 15.5, lane: 1, word: "🍋 -mon-", phrase: "Hit 1/2: Le - mon - ade!" },
+                            { time: 15.9, lane: 2, word: "🍋 -ade!", phrase: "Hit 1/2: Le - mon - ade!" },
+
+                            { time: 18.0, lane: 3, word: "🎵", phrase: "Keep the Rhythm! 🎵", isPractice: true },
+                            { time: 19.5, lane: 2, word: "🎶", phrase: "Keep the Rhythm! 🎶", isPractice: true },
+                            { time: 21.0, lane: 1, word: "🎵", phrase: "Keep the Rhythm! 🎵", isPractice: true },
+                            { time: 22.5, lane: 0, word: "🎶", phrase: "Get Ready for Lemonade! 🍋", isPractice: true },
+
+                            { time: 25.7, lane: 0, word: "🍋 Le-", phrase: "Hit 2/2: Le - mon - ade!" },
+                            { time: 26.1, lane: 1, word: "🍋 -mon-", phrase: "Hit 2/2: Le - mon - ade!" },
+                            { time: 26.5, lane: 2, word: "🍋 -ade!", phrase: "Hit 2/2: Le - mon - ade!" },
+
+                            { time: 29.0, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 31.0, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 33.0, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 35.0, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 37.0, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 39.0, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 41.0, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 43.0, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 45.0, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 47.0, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 49.0, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 51.0, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 53.0, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 55.0, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 57.0, lane: 1, word: "🎶", phrase: "Get Ready for Jingle Bell Rocks! 🔔", isPractice: true },
+
+                            { time: 60.5, lane: 0, word: "🔔 Jin-", phrase: "Hit 1/2: Jin-gle bell rocks!" },
+                            { time: 60.8, lane: 1, word: "🔔 -gle", phrase: "Hit 1/2: Jin-gle bell rocks!" },
+                            { time: 61.2, lane: 2, word: "🔔 bell", phrase: "Hit 1/2: Jin-gle bell rocks!" },
+                            { time: 61.7, lane: 3, word: "🎸 rocks!", phrase: "Hit 1/2: Jin-gle bell rocks!" },
+
+                            { time: 64.5, lane: 1, word: "🎵", phrase: "Keep the Beat! 🎵", isPractice: true },
+                            { time: 66.5, lane: 2, word: "🎶", phrase: "Keep the Beat! 🎶", isPractice: true },
+                            { time: 68.5, lane: 0, word: "🎵", phrase: "Keep the Beat! 🎵", isPractice: true },
+                            { time: 70.5, lane: 3, word: "🎶", phrase: "Keep the Beat! 🎶", isPractice: true },
+                            { time: 72.5, lane: 2, word: "🎵", phrase: "Keep the Beat! 🎵", isPractice: true },
+                            { time: 74.5, lane: 1, word: "🎶", phrase: "Get Ready for Jingle Bell Rocks! 🔔", isPractice: true },
+
+                            { time: 77.2, lane: 0, word: "🔔 Jin-", phrase: "Hit 2/2: Jin-gle bell rocks!" },
+                            { time: 77.5, lane: 1, word: "🔔 -gle", phrase: "Hit 2/2: Jin-gle bell rocks!" },
+                            { time: 77.9, lane: 2, word: "🔔 bell", phrase: "Hit 2/2: Jin-gle bell rocks!" },
+                            { time: 78.4, lane: 3, word: "🎸 rocks!", phrase: "Hit 2/2: Jin-gle bell rocks!" },
+
+                            { time: 81.0, lane: 0, word: "🎵", phrase: "Keep Going! Reach 100 pts! 🎵", isPractice: true },
+                            { time: 83.0, lane: 1, word: "🎶", phrase: "Keep Going! Reach 100 pts! 🎶", isPractice: true },
+                            { time: 85.0, lane: 2, word: "🎵", phrase: "Keep Going! Reach 100 pts! 🎵", isPractice: true },
+                            { time: 87.0, lane: 3, word: "🎶", phrase: "Keep Going! Reach 100 pts! 🎶", isPractice: true },
+                            { time: 89.0, lane: 1, word: "🎵", phrase: "Keep Going! Reach 100 pts! 🎵", isPractice: true },
+                            { time: 91.0, lane: 2, word: "🎶", phrase: "Keep Going! Reach 100 pts! 🎶", isPractice: true },
+                            { time: 93.0, lane: 0, word: "🎵", phrase: "Keep Going! Reach 100 pts! 🎵", isPractice: true },
+                            { time: 95.0, lane: 3, word: "🎶", phrase: "Keep Going! Reach 100 pts! 🎶", isPractice: true },
+                            { time: 97.0, lane: 1, word: "🎵", phrase: "Keep Going! Reach 100 pts! 🎵", isPractice: true },
+                            { time: 99.0, lane: 2, word: "🎶", phrase: "Keep Going! Reach 100 pts! 🎶", isPractice: true },
+                            { time: 101.0, lane: 0, word: "🎵", phrase: "Keep Going! Reach 100 pts! 🎵", isPractice: true },
+                            { time: 103.0, lane: 3, word: "🎶", phrase: "Keep Going! Reach 100 pts! 🎶", isPractice: true }
+                        ]
+                    },
+                    2: {
+                        id: 2,
+                        name: "Level 2（中年級）: Rhythm Star",
+                        targetScore: 150,
+                        noteSpeed: 225,
+                        hitWindow: 0.36,
+                        cues: [
+                            { time: 1.5, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 3.0, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 4.5, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 6.0, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 7.5, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 9.0, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 10.5, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 12.0, lane: 3, word: "🎶", phrase: "Get Ready: I'll make it Lemonade! 🍋", isPractice: true },
+
+                            { time: 14.2, lane: 0, word: "✨ I'll", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 14.5, lane: 1, word: "✨ make", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 14.8, lane: 2, word: "✨ it", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 15.1, lane: 3, word: "🍋 Le-", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 15.5, lane: 1, word: "🍋 -mon-", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 15.9, lane: 2, word: "🍋 -ade!", phrase: "I'll make it Le-mon-ade!" },
+
+                            { time: 18.0, lane: 0, word: "🎵", phrase: "Keep the Beat! 🎵", isPractice: true },
+                            { time: 19.5, lane: 3, word: "🎶", phrase: "Keep the Beat! 🎶", isPractice: true },
+                            { time: 21.0, lane: 2, word: "🎵", phrase: "Keep the Beat! 🎵", isPractice: true },
+                            { time: 22.5, lane: 1, word: "🎶", phrase: "Get Ready: I'll make it Lemonade! 🍋", isPractice: true },
+
+                            { time: 24.8, lane: 3, word: "✨ I'll", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 25.1, lane: 2, word: "✨ make", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 25.4, lane: 1, word: "✨ it", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 25.7, lane: 0, word: "🍋 Le-", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 26.1, lane: 2, word: "🍋 -mon-", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 26.5, lane: 3, word: "🍋 -ade!", phrase: "I'll make it Le-mon-ade!" },
+
+                            { time: 29.0, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 31.0, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 33.0, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 35.0, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 37.0, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 39.0, lane: 1, word: "🎶", phrase: "Get Ready: I'll make it Lemonade! 🍋", isPractice: true },
+
+                            { time: 41.0, lane: 0, word: "✨ I'll", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 41.3, lane: 2, word: "✨ make", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 41.6, lane: 1, word: "✨ it", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 41.9, lane: 3, word: "🍋 Le-", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 42.3, lane: 0, word: "🍋 -mon-", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 42.7, lane: 2, word: "🍋 -ade!", phrase: "I'll make it Le-mon-ade!" },
+
+                            { time: 45.0, lane: 1, word: "🎵", phrase: "Keep the Beat! 🎵", isPractice: true },
+                            { time: 47.0, lane: 3, word: "🎶", phrase: "Keep the Beat! 🎶", isPractice: true },
+                            { time: 49.0, lane: 0, word: "🎵", phrase: "Get Ready: I'll make it Lemonade! 🍋", isPractice: true },
+
+                            { time: 51.5, lane: 1, word: "✨ I'll", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 51.8, lane: 3, word: "✨ make", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 52.1, lane: 0, word: "✨ it", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 52.4, lane: 2, word: "🍋 Le-", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 52.8, lane: 1, word: "🍋 -mon-", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 53.2, lane: 3, word: "🍋 -ade!", phrase: "I'll make it Le-mon-ade!" },
+
+                            { time: 55.8, lane: 2, word: "🎶", phrase: "Get Ready: Jingle Bell Rock! 🔔", isPractice: true },
+
+                            { time: 58.2, lane: 0, word: "🔔 Jin-", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 58.5, lane: 1, word: "🔔 -gle", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 58.8, lane: 2, word: "🔔 bell,", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 59.3, lane: 1, word: "🔔 jin-", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 59.6, lane: 2, word: "🔔 -gle", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 59.9, lane: 3, word: "🔔 bell,", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 60.5, lane: 0, word: "🔔 jin-", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 60.8, lane: 1, word: "🔔 -gle", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 61.2, lane: 2, word: "🔔 bell", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 61.7, lane: 3, word: "🎸 rock!", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+
+                            { time: 64.0, lane: 0, word: "🎵", phrase: "Keep the Beat! 🎵", isPractice: true },
+                            { time: 66.0, lane: 2, word: "🎶", phrase: "Keep the Beat! 🎶", isPractice: true },
+                            { time: 68.0, lane: 1, word: "🎵", phrase: "Keep the Beat! 🎵", isPractice: true },
+                            { time: 70.0, lane: 3, word: "🎶", phrase: "Keep the Beat! 🎶", isPractice: true },
+                            { time: 72.0, lane: 3, word: "🎶", phrase: "Get Ready: Jingle Bell Rock! 🔔", isPractice: true },
+
+                            { time: 75.0, lane: 3, word: "🔔 Jin-", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 75.3, lane: 2, word: "🔔 -gle", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 75.6, lane: 1, word: "🔔 bell,", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 76.1, lane: 2, word: "🔔 jin-", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 76.4, lane: 1, word: "🔔 -gle", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 76.7, lane: 0, word: "🔔 bell,", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 77.2, lane: 1, word: "🔔 jin-", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 77.5, lane: 2, word: "🔔 -gle", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 77.9, lane: 3, word: "🔔 bell", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 78.4, lane: 0, word: "🎸 rock!", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+
+                            { time: 81.0, lane: 1, word: "🎵", phrase: "Keep Going! Reach 150 pts! 🎵", isPractice: true },
+                            { time: 83.5, lane: 3, word: "🎶", phrase: "Keep Going! Reach 150 pts! 🎶", isPractice: true },
+                            { time: 86.0, lane: 0, word: "🎵", phrase: "Keep Going! Reach 150 pts! 🎵", isPractice: true },
+                            { time: 88.5, lane: 2, word: "🎶", phrase: "Keep Going! Reach 150 pts! 🎶", isPractice: true },
+                            { time: 91.0, lane: 1, word: "🎵", phrase: "Keep Going! Reach 150 pts! 🎵", isPractice: true },
+                            { time: 93.5, lane: 3, word: "🎶", phrase: "Keep Going! Reach 150 pts! 🎶", isPractice: true },
+                            { time: 96.0, lane: 0, word: "🎵", phrase: "Keep Going! Reach 150 pts! 🎵", isPractice: true },
+                            { time: 98.5, lane: 2, word: "🎶", phrase: "Keep Going! Reach 150 pts! 🎶", isPractice: true },
+                            { time: 101.0, lane: 1, word: "🎵", phrase: "Keep Going! Reach 150 pts! 🎵", isPractice: true },
+                            { time: 103.5, lane: 3, word: "🎶", phrase: "FINAL: Get Ready for Jingle Bell Rock! 🔔", isPractice: true },
+
+                            { time: 105.5, lane: 0, word: "🔔 Jin-", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 105.8, lane: 2, word: "🔔 -gle", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 106.1, lane: 1, word: "🔔 bell,", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 106.6, lane: 3, word: "🔔 jin-", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 106.9, lane: 2, word: "🔔 -gle", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 107.2, lane: 1, word: "🔔 bell,", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 107.8, lane: 0, word: "🔔 jin-", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 108.1, lane: 2, word: "🔔 -gle", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 108.5, lane: 1, word: "🔔 bell", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 109.0, lane: 3, word: "🎸 rock!", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" }
+                        ]
+                    },
+                    3: {
+                        id: 3,
+                        name: "Level 3（高年級）: Super Master",
+                        targetScore: 200,
+                        noteSpeed: 255,
+                        hitWindow: 0.30,
+                        cues: [
+                            { time: 1.2, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 2.5, lane: 1, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 3.8, lane: 2, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 5.1, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 6.4, lane: 2, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 7.7, lane: 1, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 9.0, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 10.3, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 11.6, lane: 3, word: "🎵", phrase: "Get Ready: I'll make it Lemonade! 🍋", isPractice: true },
+
+                            { time: 14.2, lane: 0, word: "✨ I'll", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 14.5, lane: 2, word: "✨ make", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 14.8, lane: 1, word: "✨ it", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 15.1, lane: 3, word: "🍋 Le-", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 15.5, lane: 0, word: "🍋 -mon-", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 15.9, lane: 2, word: "🍋 -ade!", phrase: "I'll make it Le-mon-ade!" },
+
+                            { time: 17.6, lane: 1, word: "🎵", phrase: "Keep the Beat! 🎵", isPractice: true },
+                            { time: 19.0, lane: 3, word: "🎶", phrase: "Keep the Beat! 🎶", isPractice: true },
+                            { time: 20.4, lane: 0, word: "🎵", phrase: "Keep the Beat! 🎵", isPractice: true },
+                            { time: 21.8, lane: 2, word: "🎶", phrase: "Keep the Beat! 🎶", isPractice: true },
+                            { time: 23.2, lane: 1, word: "🎵", phrase: "Get Ready: I'll make it Lemonade! 🍋", isPractice: true },
+
+                            { time: 24.8, lane: 3, word: "✨ I'll", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 25.1, lane: 1, word: "✨ make", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 25.4, lane: 2, word: "✨ it", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 25.7, lane: 0, word: "🍋 Le-", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 26.1, lane: 3, word: "🍋 -mon-", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 26.5, lane: 1, word: "🍋 -ade!", phrase: "I'll make it Le-mon-ade!" },
+
+                            { time: 28.5, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 30.0, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 31.5, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 33.0, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 34.5, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 36.0, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 37.5, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 39.0, lane: 3, word: "🎶", phrase: "Get Ready: I'll make it Lemonade! 🍋", isPractice: true },
+
+                            { time: 41.0, lane: 0, word: "✨ I'll", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 41.3, lane: 3, word: "✨ make", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 41.6, lane: 1, word: "✨ it", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 41.9, lane: 2, word: "🍋 Le-", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 42.3, lane: 0, word: "🍋 -mon-", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 42.7, lane: 3, word: "🍋 -ade!", phrase: "I'll make it Le-mon-ade!" },
+
+                            { time: 44.5, lane: 1, word: "🎵", phrase: "Keep the Beat! 🎵", isPractice: true },
+                            { time: 46.2, lane: 3, word: "🎶", phrase: "Keep the Beat! 🎶", isPractice: true },
+                            { time: 47.8, lane: 0, word: "🎵", phrase: "Keep the Beat! 🎵", isPractice: true },
+                            { time: 49.4, lane: 2, word: "🎶", phrase: "Get Ready: I'll make it Lemonade! 🍋", isPractice: true },
+
+                            { time: 51.5, lane: 1, word: "✨ I'll", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 51.8, lane: 2, word: "✨ make", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 52.1, lane: 3, word: "✨ it", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 52.4, lane: 0, word: "🍋 Le-", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 52.8, lane: 2, word: "🍋 -mon-", phrase: "I'll make it Le-mon-ade!" },
+                            { time: 53.2, lane: 1, word: "🍋 -ade!", phrase: "I'll make it Le-mon-ade!" },
+
+                            { time: 55.0, lane: 0, word: "🎵", phrase: "Keep the Beat! 🎵", isPractice: true },
+                            { time: 56.4, lane: 3, word: "🎶", phrase: "Get Ready: Jingle Bell Rock! 🔔", isPractice: true },
+
+                            { time: 58.2, lane: 0, word: "🔔 Jin-", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 58.5, lane: 1, word: "🔔 -gle", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 58.8, lane: 2, word: "🔔 bell,", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 59.3, lane: 3, word: "🔔 jin-", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 59.6, lane: 2, word: "🔔 -gle", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 59.9, lane: 1, word: "🔔 bell,", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 60.5, lane: 0, word: "🔔 jin-", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 60.8, lane: 2, word: "🔔 -gle", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 61.2, lane: 1, word: "🔔 bell", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 61.7, lane: 3, word: "🎸 rock!", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+
+                            { time: 63.6, lane: 0, word: "🎵", phrase: "Keep the Beat! 🎵", isPractice: true },
+                            { time: 65.2, lane: 2, word: "🎶", phrase: "Keep the Beat! 🎶", isPractice: true },
+                            { time: 66.8, lane: 1, word: "🎵", phrase: "Keep the Beat! 🎵", isPractice: true },
+                            { time: 68.4, lane: 3, word: "🎶", phrase: "Keep the Beat! 🎶", isPractice: true },
+                            { time: 70.0, lane: 0, word: "🎵", phrase: "Keep the Beat! 🎵", isPractice: true },
+                            { time: 71.6, lane: 2, word: "🎶", phrase: "Keep the Beat! 🎶", isPractice: true },
+                            { time: 73.2, lane: 1, word: "🎵", phrase: "Get Ready: Jingle Bell Rock! 🔔", isPractice: true },
+
+                            { time: 75.0, lane: 3, word: "🔔 Jin-", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 75.3, lane: 2, word: "🔔 -gle", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 75.6, lane: 1, word: "🔔 bell,", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 76.1, lane: 0, word: "🔔 jin-", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 76.4, lane: 1, word: "🔔 -gle", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 76.7, lane: 2, word: "🔔 bell,", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 77.2, lane: 3, word: "🔔 jin-", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 77.5, lane: 1, word: "🔔 -gle", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 77.9, lane: 2, word: "🔔 bell", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 78.4, lane: 0, word: "🎸 rock!", phrase: "Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+
+                            { time: 80.5, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 82.2, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 83.9, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 85.6, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 87.3, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 89.0, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 90.7, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 92.4, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 94.1, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 95.8, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 97.5, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 99.2, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 100.9, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 102.6, lane: 3, word: "🎶", phrase: "FINAL: Get Ready for Jingle Bell Rock! 🔔", isPractice: true },
+
+                            { time: 105.5, lane: 0, word: "🔔 Jin-", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 105.8, lane: 2, word: "🔔 -gle", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 106.1, lane: 1, word: "🔔 bell,", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 106.6, lane: 3, word: "🔔 jin-", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 106.9, lane: 2, word: "🔔 -gle", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 107.2, lane: 1, word: "🔔 bell,", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 107.8, lane: 0, word: "🔔 jin-", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 108.1, lane: 2, word: "🔔 -gle", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 108.5, lane: 1, word: "🔔 bell", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" },
+                            { time: 109.0, lane: 3, word: "🎸 rock!", phrase: "FINAL: Jin-gle bell, jin-gle bell, jin-gle bell rock!" }
+                        ]
+                    }
+                }
+            },
+            babymonster: {
+                id: "babymonster",
+                title: "babymonster.wav",
+                src: "babymonster.wav",
+                bannerPreview: "🎄 LIGHT UP THE ROOM • CHRISTMAS WITHOUT YOU ✨",
+                descriptions: {
+                    1: 'Hit on: <strong class="text-yellow-300">"Light up the room"</strong>, <strong class="text-pink-300">"Back home soon"</strong> & <strong class="text-cyan-300">"Christmas without you"</strong> (1–3 pts/note)',
+                    2: 'Hit on: <strong class="text-yellow-300">"Wherever you go, you light up the room"</strong> & <strong class="text-pink-300">"I hope that you\'ll make it back home soon"</strong> (1–3 pts/note)',
+                    3: 'Full Chorus: <strong class="text-yellow-300">"Wherever you go..."</strong>, <strong class="text-pink-300">"...back home soon"</strong> & <strong class="text-cyan-300">"Cause it won\'t feel like Christmas without you"</strong> (1–3 pts/note)'
+                },
+                levels: {
+                    1: {
+                        id: 1,
+                        name: "Level 1（低年級）: Easy Groove",
+                        targetScore: 100,
+                        noteSpeed: 195,
+                        hitWindow: 0.42,
+                        cues: [
+                            // Intro rhythm practice notes (120 BPM steady beat)
+                            { time: 2.0, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 3.5, lane: 1, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 5.0, lane: 2, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 6.5, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 8.0, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 9.5, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 11.0, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 12.5, lane: 3, word: "🎶", phrase: "Get Ready: Wherever you go, you light up the room! ✨", isPractice: true },
+
+                            // Chorus 1 Key Beats synced to vocal rhythm
+                            { time: 14.5, lane: 0, word: "✨ Wher-ev-er", phrase: "Wherever you go, you light up the room" },
+                            { time: 15.2, lane: 1, word: "💫 you go,", phrase: "Wherever you go, you light up the room" },
+                            { time: 16.0, lane: 2, word: "✨ light up", phrase: "Wherever you go, you light up the room" },
+                            { time: 16.8, lane: 3, word: "🌟 the room", phrase: "Wherever you go, you light up the room" },
+
+                            { time: 18.2, lane: 1, word: "💖 I hope", phrase: "I hope that you'll make it back home soon" },
+                            { time: 19.0, lane: 2, word: "✨ make it", phrase: "I hope that you'll make it back home soon" },
+                            { time: 19.8, lane: 0, word: "🏠 back home", phrase: "I hope that you'll make it back home soon" },
+                            { time: 20.6, lane: 3, word: "💖 soon", phrase: "I hope that you'll make it back home soon" },
+
+                            { time: 22.2, lane: 1, word: "🎄 Cause it won't", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 23.0, lane: 2, word: "❄️ feel like", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 23.8, lane: 0, word: "🎄 Christ-mas", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 24.6, lane: 3, word: "❤️ with-out you", phrase: "Cause it won't feel like Christmas without you" },
+
+                            // Verse 2 practice beats
+                            { time: 27.0, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 29.0, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 31.0, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 33.0, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 35.0, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 37.0, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 39.0, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 41.0, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 43.0, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 45.0, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 47.0, lane: 1, word: "🎵", phrase: "Get Ready: Wherever you go, you light up the room! ✨", isPractice: true },
+
+                            // Chorus 2 Key Beats synced to vocal rhythm
+                            { time: 49.0, lane: 0, word: "✨ Wher-ev-er", phrase: "Wherever you go, you light up the room" },
+                            { time: 49.7, lane: 1, word: "💫 you go,", phrase: "Wherever you go, you light up the room" },
+                            { time: 50.5, lane: 2, word: "✨ light up", phrase: "Wherever you go, you light up the room" },
+                            { time: 51.3, lane: 3, word: "🌟 the room", phrase: "Wherever you go, you light up the room" },
+
+                            { time: 52.7, lane: 1, word: "💖 I hope", phrase: "I hope that you'll make it back home soon" },
+                            { time: 53.5, lane: 2, word: "✨ make it", phrase: "I hope that you'll make it back home soon" },
+                            { time: 54.3, lane: 0, word: "🏠 back home", phrase: "I hope that you'll make it back home soon" },
+                            { time: 55.1, lane: 3, word: "💖 soon", phrase: "I hope that you'll make it back home soon" },
+
+                            { time: 56.7, lane: 1, word: "🎄 Cause it won't", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 57.5, lane: 2, word: "❄️ feel like", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 58.3, lane: 0, word: "🎄 Christ-mas", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 59.1, lane: 3, word: "❤️ with-out you", phrase: "Cause it won't feel like Christmas without you" },
+
+                            // Outro practice notes so players easily reach 100 pts
+                            { time: 62.0, lane: 0, word: "🎵", phrase: "Keep Going! Reach 100 pts! 🎵", isPractice: true },
+                            { time: 64.0, lane: 1, word: "🎶", phrase: "Keep Going! Reach 100 pts! 🎶", isPractice: true },
+                            { time: 66.0, lane: 2, word: "🎵", phrase: "Keep Going! Reach 100 pts! 🎵", isPractice: true },
+                            { time: 68.0, lane: 3, word: "🎶", phrase: "Keep Going! Reach 100 pts! 🎶", isPractice: true },
+                            { time: 70.0, lane: 1, word: "🎵", phrase: "Keep Going! Reach 100 pts! 🎵", isPractice: true },
+                            { time: 72.0, lane: 2, word: "🎶", phrase: "Keep Going! Reach 100 pts! 🎶", isPractice: true },
+                            { time: 74.0, lane: 0, word: "🎵", phrase: "Keep Going! Reach 100 pts! 🎵", isPractice: true },
+                            { time: 76.0, lane: 3, word: "🎶", phrase: "Keep Going! Reach 100 pts! 🎶", isPractice: true },
+                            { time: 78.0, lane: 1, word: "🎵", phrase: "Keep Going! Reach 100 pts! 🎵", isPractice: true },
+                            { time: 80.0, lane: 2, word: "🎶", phrase: "Keep Going! Reach 100 pts! 🎶", isPractice: true },
+                            { time: 82.0, lane: 0, word: "🎵", phrase: "Keep Going! Reach 100 pts! 🎵", isPractice: true },
+                            { time: 84.0, lane: 3, word: "🎶", phrase: "Keep Going! Reach 100 pts! 🎶", isPractice: true }
+                        ]
+                    },
+                    2: {
+                        id: 2,
+                        name: "Level 2（中年級）: Rhythm Star",
+                        targetScore: 150,
+                        noteSpeed: 225,
+                        hitWindow: 0.36,
+                        cues: [
+                            // Intro practice notes
+                            { time: 1.5, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 3.0, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 4.5, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 6.0, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 7.5, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 9.0, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 10.5, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 12.0, lane: 3, word: "🎶", phrase: "Get Ready: Wherever you go, you light up the room ✨", isPractice: true },
+
+                            // Chorus 1 Word-by-Word Beat Sync
+                            { time: 14.0, lane: 0, word: "✨ Wher-ev-er", phrase: "Wherever you go, you light up the room" },
+                            { time: 14.5, lane: 1, word: "💫 you", phrase: "Wherever you go, you light up the room" },
+                            { time: 15.0, lane: 2, word: "💫 go,", phrase: "Wherever you go, you light up the room" },
+                            { time: 15.5, lane: 3, word: "✨ you", phrase: "Wherever you go, you light up the room" },
+                            { time: 15.9, lane: 0, word: "✨ light", phrase: "Wherever you go, you light up the room" },
+                            { time: 16.3, lane: 1, word: "✨ up", phrase: "Wherever you go, you light up the room" },
+                            { time: 16.7, lane: 2, word: "✨ the", phrase: "Wherever you go, you light up the room" },
+                            { time: 17.1, lane: 3, word: "🌟 room", phrase: "Wherever you go, you light up the room" },
+
+                            { time: 18.2, lane: 0, word: "💖 I", phrase: "I hope that you'll make it back home soon" },
+                            { time: 18.6, lane: 1, word: "💖 hope", phrase: "I hope that you'll make it back home soon" },
+                            { time: 19.0, lane: 2, word: "💖 that you'll", phrase: "I hope that you'll make it back home soon" },
+                            { time: 19.5, lane: 3, word: "✨ make", phrase: "I hope that you'll make it back home soon" },
+                            { time: 19.9, lane: 1, word: "✨ it", phrase: "I hope that you'll make it back home soon" },
+                            { time: 20.3, lane: 0, word: "🏠 back", phrase: "I hope that you'll make it back home soon" },
+                            { time: 20.7, lane: 2, word: "🏠 home", phrase: "I hope that you'll make it back home soon" },
+                            { time: 21.1, lane: 3, word: "💖 soon", phrase: "I hope that you'll make it back home soon" },
+
+                            { time: 22.3, lane: 0, word: "🎄 Cause", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 22.7, lane: 1, word: "🎄 it won't", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 23.2, lane: 2, word: "❄️ feel", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 23.6, lane: 3, word: "❄️ like", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 24.0, lane: 0, word: "🎄 Christ-", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 24.4, lane: 1, word: "🎄 -mas", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 24.8, lane: 2, word: "💫 with-out", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 25.3, lane: 3, word: "❤️ you", phrase: "Cause it won't feel like Christmas without you" },
+
+                            // Verse 2 practice beats
+                            { time: 27.5, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 29.2, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 31.0, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 32.8, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 34.5, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 36.2, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 38.0, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 39.8, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 41.5, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 43.2, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 45.0, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 46.8, lane: 3, word: "🎶", phrase: "Get Ready: Wherever you go, you light up the room ✨", isPractice: true },
+
+                            // Chorus 2 Word-by-Word Beat Sync
+                            { time: 48.5, lane: 0, word: "✨ Wher-ev-er", phrase: "Wherever you go, you light up the room" },
+                            { time: 49.0, lane: 1, word: "💫 you", phrase: "Wherever you go, you light up the room" },
+                            { time: 49.5, lane: 2, word: "💫 go,", phrase: "Wherever you go, you light up the room" },
+                            { time: 50.0, lane: 3, word: "✨ you", phrase: "Wherever you go, you light up the room" },
+                            { time: 50.4, lane: 0, word: "✨ light", phrase: "Wherever you go, you light up the room" },
+                            { time: 50.8, lane: 1, word: "✨ up", phrase: "Wherever you go, you light up the room" },
+                            { time: 51.2, lane: 2, word: "✨ the", phrase: "Wherever you go, you light up the room" },
+                            { time: 51.6, lane: 3, word: "🌟 room", phrase: "Wherever you go, you light up the room" },
+
+                            { time: 52.7, lane: 0, word: "💖 I", phrase: "I hope that you'll make it back home soon" },
+                            { time: 53.1, lane: 1, word: "💖 hope", phrase: "I hope that you'll make it back home soon" },
+                            { time: 53.5, lane: 2, word: "💖 that you'll", phrase: "I hope that you'll make it back home soon" },
+                            { time: 54.0, lane: 3, word: "✨ make", phrase: "I hope that you'll make it back home soon" },
+                            { time: 54.4, lane: 1, word: "✨ it", phrase: "I hope that you'll make it back home soon" },
+                            { time: 54.8, lane: 0, word: "🏠 back", phrase: "I hope that you'll make it back home soon" },
+                            { time: 55.2, lane: 2, word: "🏠 home", phrase: "I hope that you'll make it back home soon" },
+                            { time: 55.6, lane: 3, word: "💖 soon", phrase: "I hope that you'll make it back home soon" },
+
+                            { time: 56.8, lane: 0, word: "🎄 Cause", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 57.2, lane: 1, word: "🎄 it won't", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 57.7, lane: 2, word: "❄️ feel", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 58.1, lane: 3, word: "❄️ like", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 58.5, lane: 0, word: "🎄 Christ-", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 58.9, lane: 1, word: "🎄 -mas", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 59.3, lane: 2, word: "💫 with-out", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 59.8, lane: 3, word: "❤️ you", phrase: "Cause it won't feel like Christmas without you" },
+
+                            // Extended Finale practice notes so players reach 150 pts
+                            { time: 62.5, lane: 1, word: "🎵", phrase: "Keep Going! Reach 150 pts! 🎵", isPractice: true },
+                            { time: 64.5, lane: 3, word: "🎶", phrase: "Keep Going! Reach 150 pts! 🎶", isPractice: true },
+                            { time: 66.5, lane: 0, word: "🎵", phrase: "Keep Going! Reach 150 pts! 🎵", isPractice: true },
+                            { time: 68.5, lane: 2, word: "🎶", phrase: "Keep Going! Reach 150 pts! 🎶", isPractice: true },
+                            { time: 70.5, lane: 1, word: "🎵", phrase: "Keep Going! Reach 150 pts! 🎵", isPractice: true },
+                            { time: 72.5, lane: 3, word: "🎶", phrase: "Keep Going! Reach 150 pts! 🎶", isPractice: true },
+                            { time: 74.5, lane: 0, word: "🎵", phrase: "Keep Going! Reach 150 pts! 🎵", isPractice: true },
+                            { time: 76.5, lane: 2, word: "🎶", phrase: "Keep Going! Reach 150 pts! 🎶", isPractice: true },
+                            { time: 78.5, lane: 1, word: "🎵", phrase: "Keep Going! Reach 150 pts! 🎵", isPractice: true },
+                            { time: 80.5, lane: 3, word: "🎶", phrase: "Keep Going! Reach 150 pts! 🎶", isPractice: true },
+                            { time: 82.5, lane: 0, word: "🎵", phrase: "Keep Going! Reach 150 pts! 🎵", isPractice: true },
+                            { time: 84.5, lane: 2, word: "🎶", phrase: "Keep Going! Reach 150 pts! 🎶", isPractice: true }
+                        ]
+                    },
+                    3: {
+                        id: 3,
+                        name: "Level 3（高年級）: Super Master",
+                        targetScore: 200,
+                        noteSpeed: 255,
+                        hitWindow: 0.30,
+                        cues: [
+                            // Intro fast practice notes
+                            { time: 1.2, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 2.5, lane: 1, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 3.8, lane: 2, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 5.1, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 6.4, lane: 2, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 7.7, lane: 1, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 9.0, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 10.3, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 11.6, lane: 3, word: "🎵", phrase: "Get Ready: Wherever you go, you light up the room ✨", isPractice: true },
+
+                            // Chorus 1 Every Single Word & Syllable Beat
+                            { time: 13.8, lane: 0, word: "✨ Wher-", phrase: "Wherever you go, you light up the room" },
+                            { time: 14.1, lane: 1, word: "✨ -ev-", phrase: "Wherever you go, you light up the room" },
+                            { time: 14.4, lane: 2, word: "✨ -er", phrase: "Wherever you go, you light up the room" },
+                            { time: 14.7, lane: 3, word: "💫 you", phrase: "Wherever you go, you light up the room" },
+                            { time: 15.0, lane: 1, word: "💫 go,", phrase: "Wherever you go, you light up the room" },
+                            { time: 15.4, lane: 2, word: "✨ you", phrase: "Wherever you go, you light up the room" },
+                            { time: 15.8, lane: 0, word: "✨ light", phrase: "Wherever you go, you light up the room" },
+                            { time: 16.2, lane: 1, word: "✨ up", phrase: "Wherever you go, you light up the room" },
+                            { time: 16.6, lane: 2, word: "✨ the", phrase: "Wherever you go, you light up the room" },
+                            { time: 17.0, lane: 3, word: "🌟 room", phrase: "Wherever you go, you light up the room" },
+
+                            { time: 18.0, lane: 0, word: "💖 I", phrase: "I hope that you'll make it back home soon" },
+                            { time: 18.4, lane: 1, word: "💖 hope", phrase: "I hope that you'll make it back home soon" },
+                            { time: 18.8, lane: 3, word: "💖 that", phrase: "I hope that you'll make it back home soon" },
+                            { time: 19.2, lane: 2, word: "✨ you'll", phrase: "I hope that you'll make it back home soon" },
+                            { time: 19.5, lane: 1, word: "✨ make", phrase: "I hope that you'll make it back home soon" },
+                            { time: 19.8, lane: 3, word: "✨ it", phrase: "I hope that you'll make it back home soon" },
+                            { time: 20.2, lane: 0, word: "🏠 back", phrase: "I hope that you'll make it back home soon" },
+                            { time: 20.6, lane: 2, word: "🏠 home", phrase: "I hope that you'll make it back home soon" },
+                            { time: 21.0, lane: 3, word: "💖 soon", phrase: "I hope that you'll make it back home soon" },
+
+                            { time: 22.1, lane: 1, word: "🎄 Cause", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 22.4, lane: 0, word: "🎄 it", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 22.7, lane: 2, word: "🎄 won't", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 23.1, lane: 3, word: "❄️ feel", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 23.5, lane: 1, word: "❄️ like", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 23.9, lane: 0, word: "🎄 Christ-", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 24.3, lane: 1, word: "🎄 -mas", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 24.7, lane: 2, word: "💫 with-", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 25.0, lane: 3, word: "💫 -out", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 25.4, lane: 1, word: "❤️ you", phrase: "Cause it won't feel like Christmas without you" },
+
+                            // Verse 2 practice beats
+                            { time: 27.5, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 29.2, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 30.9, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 32.6, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 34.3, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 36.0, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 37.7, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 39.4, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 41.1, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 42.8, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 44.5, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 46.2, lane: 3, word: "🎶", phrase: "Get Ready: Wherever you go, you light up the room ✨", isPractice: true },
+
+                            // Chorus 2 Every Single Word & Syllable Beat
+                            { time: 48.3, lane: 0, word: "✨ Wher-", phrase: "Wherever you go, you light up the room" },
+                            { time: 48.6, lane: 1, word: "✨ -ev-", phrase: "Wherever you go, you light up the room" },
+                            { time: 48.9, lane: 2, word: "✨ -er", phrase: "Wherever you go, you light up the room" },
+                            { time: 49.2, lane: 3, word: "💫 you", phrase: "Wherever you go, you light up the room" },
+                            { time: 49.5, lane: 1, word: "💫 go,", phrase: "Wherever you go, you light up the room" },
+                            { time: 49.9, lane: 2, word: "✨ you", phrase: "Wherever you go, you light up the room" },
+                            { time: 50.3, lane: 0, word: "✨ light", phrase: "Wherever you go, you light up the room" },
+                            { time: 50.7, lane: 1, word: "✨ up", phrase: "Wherever you go, you light up the room" },
+                            { time: 51.1, lane: 2, word: "✨ the", phrase: "Wherever you go, you light up the room" },
+                            { time: 51.5, lane: 3, word: "🌟 room", phrase: "Wherever you go, you light up the room" },
+
+                            { time: 52.5, lane: 0, word: "💖 I", phrase: "I hope that you'll make it back home soon" },
+                            { time: 52.9, lane: 1, word: "💖 hope", phrase: "I hope that you'll make it back home soon" },
+                            { time: 53.3, lane: 3, word: "💖 that", phrase: "I hope that you'll make it back home soon" },
+                            { time: 53.7, lane: 2, word: "✨ you'll", phrase: "I hope that you'll make it back home soon" },
+                            { time: 54.0, lane: 1, word: "✨ make", phrase: "I hope that you'll make it back home soon" },
+                            { time: 54.3, lane: 3, word: "✨ it", phrase: "I hope that you'll make it back home soon" },
+                            { time: 54.7, lane: 0, word: "🏠 back", phrase: "I hope that you'll make it back home soon" },
+                            { time: 55.1, lane: 2, word: "🏠 home", phrase: "I hope that you'll make it back home soon" },
+                            { time: 55.5, lane: 3, word: "💖 soon", phrase: "I hope that you'll make it back home soon" },
+
+                            { time: 56.6, lane: 1, word: "🎄 Cause", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 56.9, lane: 0, word: "🎄 it", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 57.2, lane: 2, word: "🎄 won't", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 57.6, lane: 3, word: "❄️ feel", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 58.0, lane: 1, word: "❄️ like", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 58.4, lane: 0, word: "🎄 Christ-", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 58.8, lane: 1, word: "🎄 -mas", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 59.2, lane: 2, word: "💫 with-", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 59.5, lane: 3, word: "💫 -out", phrase: "Cause it won't feel like Christmas without you" },
+                            { time: 59.9, lane: 1, word: "❤️ you", phrase: "Cause it won't feel like Christmas without you" },
+
+                            // Finale Extended Practice + Encore Chorus so players reach 200 pts
+                            { time: 62.0, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 63.8, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 65.6, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 67.4, lane: 2, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 69.2, lane: 1, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 71.0, lane: 3, word: "🎶", phrase: "Practice the Beat! 🎶", isPractice: true },
+                            { time: 72.8, lane: 0, word: "🎵", phrase: "Practice the Beat! 🎵", isPractice: true },
+                            { time: 74.6, lane: 2, word: "🎶", phrase: "FINAL ENCORE: Wherever you go, you light up the room ✨", isPractice: true },
+
+                            // Encore Finale Chorus Every Word & Syllable
+                            { time: 76.5, lane: 0, word: "✨ Wher-", phrase: "FINAL: Wherever you go, you light up the room" },
+                            { time: 76.8, lane: 1, word: "✨ -ev-", phrase: "FINAL: Wherever you go, you light up the room" },
+                            { time: 77.1, lane: 2, word: "✨ -er", phrase: "FINAL: Wherever you go, you light up the room" },
+                            { time: 77.4, lane: 3, word: "💫 you", phrase: "FINAL: Wherever you go, you light up the room" },
+                            { time: 77.7, lane: 1, word: "💫 go,", phrase: "FINAL: Wherever you go, you light up the room" },
+                            { time: 78.1, lane: 2, word: "✨ you", phrase: "FINAL: Wherever you go, you light up the room" },
+                            { time: 78.5, lane: 0, word: "✨ light", phrase: "FINAL: Wherever you go, you light up the room" },
+                            { time: 78.9, lane: 1, word: "✨ up", phrase: "FINAL: Wherever you go, you light up the room" },
+                            { time: 79.3, lane: 2, word: "✨ the", phrase: "FINAL: Wherever you go, you light up the room" },
+                            { time: 79.7, lane: 3, word: "🌟 room", phrase: "FINAL: Wherever you go, you light up the room" },
+
+                            { time: 80.7, lane: 0, word: "💖 I", phrase: "FINAL: I hope that you'll make it back home soon" },
+                            { time: 81.1, lane: 1, word: "💖 hope", phrase: "FINAL: I hope that you'll make it back home soon" },
+                            { time: 81.5, lane: 3, word: "💖 that", phrase: "FINAL: I hope that you'll make it back home soon" },
+                            { time: 81.9, lane: 2, word: "✨ you'll", phrase: "FINAL: I hope that you'll make it back home soon" },
+                            { time: 82.2, lane: 1, word: "✨ make", phrase: "FINAL: I hope that you'll make it back home soon" },
+                            { time: 82.5, lane: 3, word: "✨ it", phrase: "FINAL: I hope that you'll make it back home soon" },
+                            { time: 82.9, lane: 0, word: "🏠 back", phrase: "FINAL: I hope that you'll make it back home soon" },
+                            { time: 83.3, lane: 2, word: "🏠 home", phrase: "FINAL: I hope that you'll make it back home soon" },
+                            { time: 83.7, lane: 3, word: "💖 soon", phrase: "FINAL: I hope that you'll make it back home soon" },
+
+                            { time: 84.8, lane: 1, word: "🎄 Cause", phrase: "FINAL: Cause it won't feel like Christmas without you" },
+                            { time: 85.1, lane: 0, word: "🎄 it", phrase: "FINAL: Cause it won't feel like Christmas without you" },
+                            { time: 85.4, lane: 2, word: "🎄 won't", phrase: "FINAL: Cause it won't feel like Christmas without you" },
+                            { time: 85.8, lane: 3, word: "❄️ feel", phrase: "FINAL: Cause it won't feel like Christmas without you" },
+                            { time: 86.2, lane: 1, word: "❄️ like", phrase: "FINAL: Cause it won't feel like Christmas without you" },
+                            { time: 86.6, lane: 0, word: "🎄 Christ-", phrase: "FINAL: Cause it won't feel like Christmas without you" },
+                            { time: 87.0, lane: 1, word: "🎄 -mas", phrase: "FINAL: Cause it won't feel like Christmas without you" },
+                            { time: 87.4, lane: 2, word: "💫 with-", phrase: "FINAL: Cause it won't feel like Christmas without you" },
+                            { time: 87.7, lane: 3, word: "💫 -out", phrase: "FINAL: Cause it won't feel like Christmas without you" },
+                            { time: 88.1, lane: 1, word: "❤️ you", phrase: "FINAL: Cause it won't feel like Christmas without you" }
+                        ]
+                    }
+                }
+            }
+        };
+
+        let currentSongKey = "aespa";
+        let LEVELS = SONGS[currentSongKey].levels;
+
+        const LANE_COLORS = ['#ff2a85', '#ffdd00', '#00ff88', '#00e1ff'];
+        const PIANO_FREQS = [523.25, 587.33, 659.25, 783.99]; // C5, D5, E5, G5 (Cheerful Pentatonic)
+
+        // --- State Variables ---
+        let currentLevel = 1;
+        let isPlaying = false;
+        let hasCustomAudio = true;
+        let cueStartDelay = 0.0;
+        let playbackSpeed = 1.0;
+        let startTimePerf = 0;
+        let gameNotes = [];
+        let particles = [];
+        let score = 0;
+        let totalNotes = 0;
+        let hitNotes = 0;
+        let missedNotes = 0;
+        let hasShownCongrats = false;
+        let animationFrameId = null;
+        let synthInterval = null;
+        let audioCtx = null;
+
+        // --- DOM Elements ---
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasWrapper = document.getElementById('canvasWrapper');
+        const bgAudio = document.getElementById('bgAudio');
+        const audioUpload = document.getElementById('audioUpload');
+        const uploadLabel = document.getElementById('uploadLabel');
+        const uploadStatus = document.getElementById('uploadStatus');
+        const cueDelaySlider = document.getElementById('cueDelaySlider');
+        const delayValue = document.getElementById('delayValue');
+        const speedValue = document.getElementById('speedValue');
+        const startModal = document.getElementById('startModal');
+        const resultModal = document.getElementById('resultModal');
+        const hudLevelBadge = document.getElementById('hudLevelBadge');
+        const hudTime = document.getElementById('hudTime');
+        const hudScore = document.getElementById('hudScore');
+        const hudAccuracy = document.getElementById('hudAccuracy');
+        const cueSubtitle = document.getElementById('cueSubtitle');
+        const cueMainText = document.getElementById('cueMainText');
+        const congratsBox = document.getElementById('congratsBox');
+        const congratsSubtext = document.getElementById('congratsSubtext');
+        const feedbackOverlay = document.getElementById('feedbackOverlay');
+        const btnMenu = document.getElementById('btnMenu');
+        const btnSong1 = document.getElementById('btnSong1');
+        const btnSong2 = document.getElementById('btnSong2');
+        const level1Desc = document.getElementById('level1Desc');
+        const level2Desc = document.getElementById('level2Desc');
+        const level3Desc = document.getElementById('level3Desc');
+
+        function selectSong(songKey) {
+            currentSongKey = songKey;
+            const song = SONGS[songKey];
+            LEVELS = song.levels;
+            hasCustomAudio = true;
+            bgAudio.src = song.src;
+
+            // Update song selector button styles
+            if (songKey === 'aespa') {
+                btnSong1.className = "py-2 px-3 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 border-2 border-yellow-300 font-extrabold text-xs sm:text-sm text-white shadow-[0_0_12px_rgba(255,221,0,0.6)] transition";
+                btnSong2.className = "py-2 px-3 rounded-xl bg-purple-950/80 border-2 border-purple-400/60 font-bold text-xs sm:text-sm text-cyan-200 hover:border-cyan-300 transition";
+            } else {
+                btnSong2.className = "py-2 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-600 border-2 border-yellow-300 font-extrabold text-xs sm:text-sm text-white shadow-[0_0_12px_rgba(0,255,136,0.6)] transition";
+                btnSong1.className = "py-2 px-3 rounded-xl bg-purple-950/80 border-2 border-purple-400/60 font-bold text-xs sm:text-sm text-cyan-200 hover:border-cyan-300 transition";
+            }
+
+            // Update level descriptions & banner text
+            level1Desc.innerHTML = song.descriptions[1];
+            level2Desc.innerHTML = song.descriptions[2];
+            level3Desc.innerHTML = song.descriptions[3];
+            cueSubtitle.textContent = `${song.title} Selected & Ready!`;
+            cueMainText.textContent = song.bannerPreview;
+
+            uploadLabel.textContent = `✅ Active Song: ${song.title} (Ready to Play!)`;
+            uploadLabel.classList.remove('text-yellow-300');
+            uploadLabel.classList.add('text-green-300');
+            uploadStatus.textContent = `(Tap here to upload/swap ${song.title} from your device if needed)`;
+        }
+
+        // Pre-bind default song on startup
+        selectSong('aespa');
+        bgAudio.addEventListener('error', () => {
+            // Graceful fallback if local file path is unavailable in sandboxed preview
+            const activeSong = SONGS[currentSongKey];
+            hasCustomAudio = false;
+            uploadLabel.textContent = `Tap to Select "${activeSong.title}"`;
+            uploadLabel.classList.remove('text-green-300');
+            uploadLabel.classList.add('text-yellow-300');
+            uploadStatus.textContent = `(Tap above to link ${activeSong.title} from your device, or play with Synth Beat!)`;
+        });
+
+        // Handle manual audio upload (aespa.wav or any audio file)
+        audioUpload.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const fileURL = URL.createObjectURL(file);
+                bgAudio.src = fileURL;
+                hasCustomAudio = true;
+                uploadLabel.textContent = `✅ Loaded: ${file.name}`;
+                uploadLabel.classList.remove('text-yellow-300');
+                uploadLabel.classList.add('text-green-300');
+                uploadStatus.textContent = 'Ready to rock! Pick a level below.';
+            }
+        });
+
+        cueDelaySlider.addEventListener('input', (e) => {
+            cueStartDelay = parseFloat(e.target.value);
+            delayValue.textContent = `${cueStartDelay.toFixed(1)}s`;
+        });
+
+        function setPlaybackSpeed(speed) {
+            playbackSpeed = speed;
+            bgAudio.playbackRate = playbackSpeed;
+
+            const labels = {
+                0.75: "0.75x (Slow Practice)",
+                1: "1x (Normal)",
+                1.25: "1.25x (Fast)"
+            };
+            speedValue.textContent = labels[speed] || `${speed}x`;
+
+            document.querySelectorAll('.speed-btn').forEach(btn => {
+                const btnSpeed = parseFloat(btn.getAttribute('data-speed'));
+                if (btnSpeed === speed) {
+                    btn.className = "speed-btn py-2 px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 border-2 border-yellow-300 font-extrabold text-xs sm:text-sm text-white shadow-[0_0_12px_rgba(0,255,255,0.6)] active:scale-95 transition";
+                } else {
+                    btn.className = "speed-btn py-2 px-3 rounded-xl bg-purple-950/80 border-2 border-purple-400/60 font-bold text-xs sm:text-sm text-cyan-200 hover:border-cyan-300 active:scale-95 transition";
+                }
+            });
+
+            if (isPlaying && synthInterval) {
+                startFallbackSynthBeat();
+            }
+        }
+
+        // --- Web Audio API Synthesizer (Piano Key Sounds & Fallback Beat) ---
+        function initAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playPianoTone(laneIndex) {
+            initAudioContext();
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(PIANO_FREQS[laneIndex], audioCtx.currentTime);
+
+                gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.35);
+            } catch (err) {
+                // Ignore audio context edge errors
+            }
+        }
+
+        function startFallbackSynthBeat() {
+            stopFallbackSynthBeat();
+            let step = 0;
+            const intervalMs = Math.round(460 / playbackSpeed);
+            synthInterval = setInterval(() => {
+                if (!isPlaying) return;
+                initAudioContext();
+                if (!audioCtx) return;
+                try {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(step % 4 === 0 ? 130.81 : 196.00, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.15);
+                    step++;
+                } catch (err) {
+                    // Ignore audio context edge errors
+                }
+            }, intervalMs);
+        }
+
+        function stopFallbackSynthBeat() {
+            if (synthInterval) {
+                clearInterval(synthInterval);
+                synthInterval = null;
+            }
+        }
+
+        // --- Responsive Canvas Sizing ---
+        function resizeCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvasWrapper.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', resizeCanvas);
+
+        // --- Game Lifecycle Controls ---
+        function selectLevel(levelNum) {
+            initAudioContext();
+            currentLevel = levelNum;
+            const levelConfig = LEVELS[currentLevel];
+
+            // Reset counters
+            score = 0;
+            hitNotes = 0;
+            missedNotes = 0;
+            hasShownCongrats = false;
+            particles = [];
+            totalNotes = levelConfig.cues.filter(c => !c.isPractice).length;
+            congratsBox.classList.add('hidden');
+
+            // Clone cues and apply user's start delay offset
+            gameNotes = levelConfig.cues.map((cue, idx) => ({
+                id: idx,
+                targetTime: cue.time + cueStartDelay,
+                lane: cue.lane,
+                word: cue.word,
+                phrase: cue.phrase,
+                isPractice: Boolean(cue.isPractice),
+                hit: false,
+                missed: false
+            }));
+
+            // Update HUD
+            hudLevelBadge.textContent = `${levelConfig.name} • Speed ${playbackSpeed}x`;
+            updateHUD();
+            cueSubtitle.textContent = `Goal: Reach ${levelConfig.targetScore} Points (1–3 pts per beat)!`;
+            cueMainText.textContent = "Get Ready... Watch the Falling Beats!";
+
+            // Hide Modals
+            startModal.classList.add('hidden');
+            resultModal.classList.add('hidden');
+            btnMenu.classList.remove('hidden');
+
+            resizeCanvas();
+            isPlaying = true;
+
+            // Start Audio with selected playback speed
+            bgAudio.playbackRate = playbackSpeed;
+            if (hasCustomAudio) {
+                bgAudio.currentTime = 0;
+                bgAudio.play().catch(() => {
+                    startFallbackSynthBeat();
+                });
+            } else {
+                startFallbackSynthBeat();
+            }
+
+            startTimePerf = performance.now();
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            gameLoop();
+        }
+
+        function getElapsedTime() {
+            if (hasCustomAudio && !bgAudio.paused && bgAudio.currentTime > 0) {
+                return bgAudio.currentTime;
+            }
+            return ((performance.now() - startTimePerf) / 1000) * playbackSpeed;
+        }
+
+        function endGame() {
+            isPlaying = false;
+            stopFallbackSynthBeat();
+            if (hasCustomAudio) {
+                bgAudio.pause();
+            }
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+            }
+
+            const levelConfig = LEVELS[currentLevel];
+            const passed = score >= levelConfig.targetScore;
+
+            document.getElementById('resultScore').textContent = `${score} pts`;
+            document.getElementById('resultTarget').textContent = `${levelConfig.targetScore} pts`;
+
+            const resultEmoji = document.getElementById('resultEmoji');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultMessage = document.getElementById('resultMessage');
+            const btnNextLevel = document.getElementById('btnNextLevel');
+
+            if (passed) {
+                resultEmoji.textContent = "🏆🎉🌟";
+                resultTitle.textContent = "Awesome! You Passed!";
+                resultTitle.className = "text-2xl sm:text-3xl font-extrabold text-green-300";
+                resultMessage.textContent = `You scored ${score} points (Goal: ${levelConfig.targetScore} pts)!`;
+                if (currentLevel < 3) {
+                    btnNextLevel.classList.remove('hidden');
+                    btnNextLevel.textContent = `Play Level ${currentLevel + 1} ➡️`;
+                } else {
+                    btnNextLevel.classList.remove('hidden');
+                    btnNextLevel.textContent = "All Levels Beaten! 👑";
+                }
+            } else {
+                resultEmoji.textContent = "💪🎵✨";
+                resultTitle.textContent = "Almost There! Try Again!";
+                resultTitle.className = "text-2xl sm:text-3xl font-extrabold text-yellow-300";
+                resultMessage.textContent = `You scored ${score} points, and need ${levelConfig.targetScore} points to pass!`;
+                btnNextLevel.classList.add('hidden');
+            }
+
+            resultModal.classList.remove('hidden');
+        }
+
+        function stopGameAndShowCongrats() {
+            isPlaying = false;
+            stopFallbackSynthBeat();
+            if (hasCustomAudio) {
+                bgAudio.pause();
+            }
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+            }
+
+            const levelConfig = LEVELS[currentLevel];
+            hasShownCongrats = true;
+            congratsSubtext.textContent = `You scored ${score} / ${levelConfig.targetScore} pts!`;
+            congratsBox.classList.remove('hidden');
+            resizeCanvas();
+            cueSubtitle.textContent = `🎉 Goal of ${levelConfig.targetScore} Points Reached!`;
+            cueMainText.textContent = "🏆 CONGRATS!! YOU DID IT! 🏆";
+        }
+
+        // --- Player Input Handling (Multi-Touch iPad + Mouse + Keyboard) ---
+        function triggerLaneHit(laneIndex) {
+            // Visual key press effect
+            const keyEl = document.querySelector(`.piano-key[data-lane="${laneIndex}"]`);
+            if (keyEl) {
+                keyEl.classList.add('active');
+                setTimeout(() => keyEl.classList.remove('active'), 130);
+            }
+
+            playPianoTone(laneIndex);
+
+            if (!isPlaying) return;
+
+            const currentTime = getElapsedTime();
+            const levelConfig = LEVELS[currentLevel];
+
+            // Find closest unhit note in this lane within hitWindow
+            let bestNote = null;
+            let bestDiff = Infinity;
+
+            for (const note of gameNotes) {
+                if (!note.hit && !note.missed && note.lane === laneIndex) {
+                    const diff = Math.abs(note.targetTime - currentTime);
+                    if (diff <= levelConfig.hitWindow && diff < bestDiff) {
+                        bestDiff = diff;
+                        bestNote = note;
+                    }
+                }
+            }
+
+            if (bestNote) {
+                bestNote.hit = true;
+                // Award 1 to 3 points based on how close the tap timing is to the exact beat
+                const ratio = bestDiff / levelConfig.hitWindow;
+                let earnedPoints = 1;
+                let ratingLabel = "GOOD!";
+                if (ratio <= 0.35) {
+                    earnedPoints = 3;
+                    ratingLabel = "PERFECT!";
+                } else if (ratio <= 0.70) {
+                    earnedPoints = 2;
+                    ratingLabel = "GREAT!";
+                }
+
+                score += earnedPoints;
+                if (!bestNote.isPractice) {
+                    hitNotes++;
+                }
+
+                showFeedback(`${ratingLabel} +${earnedPoints} pt${earnedPoints > 1 ? 's' : ''}`, LANE_COLORS[laneIndex]);
+                spawnExplosion(laneIndex, LANE_COLORS[laneIndex]);
+                updateLyricBanner(bestNote.word, bestNote.phrase);
+                updateHUD();
+
+                // Stop the game immediately and show the Congrats box once the score goal is met
+                if (score >= levelConfig.targetScore) {
+                    stopGameAndShowCongrats();
+                }
+            }
+        }
+
+        let lastBannerWord = "";
+        function updateLyricBanner(word, phrase) {
+            if (lastBannerWord === word + phrase) return;
+            lastBannerWord = word + phrase;
+            cueMainText.textContent = phrase;
+            cueMainText.classList.remove('lyric-pop');
+            void cueMainText.offsetWidth; // trigger reflow
+            cueMainText.classList.add('lyric-pop');
+        }
+
+        function formatTime(sec) {
+            const mins = Math.floor(sec / 60);
+            const secs = Math.floor(sec % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateHUD() {
+            const levelConfig = LEVELS[currentLevel];
+            hudScore.textContent = `${score} / ${levelConfig.targetScore}`;
+            const attempted = hitNotes + missedNotes;
+            const acc = attempted === 0 ? 100 : Math.round((hitNotes / attempted) * 100);
+            hudAccuracy.textContent = `${acc}%`;
+        }
+
+        function showFeedback(text, color) {
+            const el = document.createElement('div');
+            el.textContent = text;
+            el.style.color = color;
+            el.style.textShadow = `0 0 12px ${color}, 0 2px 4px #000`;
+            el.className = "absolute text-xl sm:text-3xl font-extrabold tracking-wide transition-all duration-500 transform -translate-y-4 opacity-100";
+            feedbackOverlay.appendChild(el);
+
+            requestAnimationFrame(() => {
+                el.style.transform = "translateY(-45px) scale(1.15)";
+                el.style.opacity = "0";
+            });
+
+            setTimeout(() => {
+                if (el.parentNode) el.parentNode.removeChild(el);
+            }, 500);
+        }
+
+        function spawnExplosion(laneIndex, color) {
+            const width = canvasWrapper.clientWidth;
+            const height = canvasWrapper.clientHeight;
+            const laneWidth = width / 4;
+            const centerX = laneIndex * laneWidth + laneWidth / 2;
+            const hitLineY = height - 28;
+
+            for (let i = 0; i < 16; i++) {
+                const angle = (Math.PI * 2 * i) / 16;
+                const speed = 2 + Math.random() * 4;
+                particles.push({
+                    x: centerX,
+                    y: hitLineY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1.5,
+                    radius: 4 + Math.random() * 4,
+                    color: color,
+                    alpha: 1
+                });
+            }
+        }
+
+        // --- Main Rendering Loop ---
+        function gameLoop() {
+            if (!isPlaying) return;
+
+            const currentTime = getElapsedTime();
+            hudTime.textContent = formatTime(currentTime);
+            const levelConfig = LEVELS[currentLevel];
+            const width = canvasWrapper.clientWidth;
+            const height = canvasWrapper.clientHeight;
+            const laneWidth = width / 4;
+            const hitLineY = height - 28;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // 1. Draw 4 Glowing Vertical Lanes
+            for (let i = 0; i < 4; i++) {
+                const x = i * laneWidth;
+                ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 255, 255, 0.03)';
+                ctx.fillRect(x, 0, laneWidth, height);
+
+                // Lane Divider
+                if (i > 0) {
+                    ctx.strokeStyle = 'rgba(0, 255, 255, 0.2)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, height);
+                    ctx.stroke();
+                }
+            }
+
+            // 2. Draw Target Hit Zone Line at Bottom
+            ctx.save();
+            ctx.strokeStyle = '#00ffff';
+            ctx.lineWidth = 4;
+            ctx.shadowColor = '#00ffff';
+            ctx.shadowBlur = 15;
+            ctx.beginPath();
+            ctx.moveTo(0, hitLineY);
+            ctx.lineTo(width, hitLineY);
+            ctx.stroke();
+
+            // Target Circles in each lane
+            for (let i = 0; i < 4; i++) {
+                const cx = i * laneWidth + laneWidth / 2;
+                ctx.beginPath();
+                ctx.arc(cx, hitLineY, Math.min(laneWidth * 0.28, 22), 0, Math.PI * 2);
+                ctx.strokeStyle = LANE_COLORS[i];
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // 3. Update & Draw Falling Beat Tiles
+            let upcomingNote = null;
+
+            for (const note of gameNotes) {
+                if (note.hit || note.missed) continue;
+
+                const timeDiff = note.targetTime - currentTime;
+
+                // Show upcoming lyric cue banner slightly before note arrives
+                if (!upcomingNote && timeDiff > -0.1 && timeDiff < 2.2) {
+                    upcomingNote = note;
+                    updateLyricBanner(note.word, note.phrase);
+                }
+
+                // Check if missed
+                if (timeDiff < -levelConfig.hitWindow) {
+                    note.missed = true;
+                    if (!note.isPractice) {
+                        missedNotes++;
+                        updateHUD();
+                    }
+                    continue;
+                }
+
+                const noteY = hitLineY - timeDiff * (levelConfig.noteSpeed * playbackSpeed);
+
+                // Draw only when visible on screen
+                if (noteY > -90 && noteY < height + 60) {
+                    const noteX = note.lane * laneWidth + 4;
+                    const noteW = laneWidth - 8;
+                    const noteH = note.isPractice ? 58 : 74; // Practice notes are sleeker; lyric tiles are extra-tall
+                    const color = LANE_COLORS[note.lane];
+
+                    ctx.save();
+                    if (note.isPractice) {
+                        // Semi-transparent glowing style for rhythm practice music notes
+                        ctx.fillStyle = 'rgba(25, 10, 55, 0.85)';
+                        ctx.shadowColor = color;
+                        ctx.shadowBlur = 14;
+                        roundRect(ctx, noteX + 6, noteY - noteH / 2, noteW - 12, noteH, 16);
+                        ctx.fill();
+
+                        ctx.strokeStyle = color;
+                        ctx.lineWidth = 3;
+                        ctx.stroke();
+
+                        ctx.shadowBlur = 0;
+                        ctx.fillStyle = '#ffffff';
+                        const fontSize = Math.min(28, Math.max(20, Math.floor(noteW * 0.2)));
+                        ctx.font = `900 ${fontSize}px Fredoka, sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(note.word, noteX + noteW / 2, noteY, noteW - 14);
+                    } else {
+                        // Bright solid neon tile for main lyric beats
+                        ctx.fillStyle = color;
+                        ctx.shadowColor = color;
+                        ctx.shadowBlur = 20;
+
+                        roundRect(ctx, noteX, noteY - noteH / 2, noteW, noteH, 18);
+                        ctx.fill();
+
+                        // Inner white highlight
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 3.5;
+                        ctx.stroke();
+
+                        // Extra-Large, Kid-Friendly Word Label inside Tile
+                        ctx.shadowBlur = 0;
+                        ctx.fillStyle = '#120428';
+                        const fontSize = Math.min(30, Math.max(21, Math.floor(noteW * 0.21)));
+                        ctx.font = `900 ${fontSize}px Fredoka, sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(note.word, noteX + noteW / 2, noteY, noteW - 8);
+                    }
+                    ctx.restore();
+                }
+            }
+
+            // 4. Update & Draw Starburst Hit Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= 0.035;
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 5. Check Level End Condition
+            const lastNoteTime = gameNotes[gameNotes.length - 1].targetTime;
+            if (currentTime > lastNoteTime + 1.8) {
+                endGame();
+                return;
+            }
+
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        // Helper for rounded rectangles on Canvas
+        function roundRect(ctx, x, y, width, height, radius) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+        }
+
+        // --- Bind Touch & Click Events to Piano Keys ---
+        document.querySelectorAll('.piano-key').forEach(btn => {
+            const lane = parseInt(btn.getAttribute('data-lane'), 10);
+
+            if (window.PointerEvent) {
+                btn.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    triggerLaneHit(lane);
+                });
+            } else {
+                btn.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    triggerLaneHit(lane);
+                }, { passive: false });
+
+                btn.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    triggerLaneHit(lane);
+                });
+            }
+        });
+
+        // Modal & Navigation Button Handlers
+        btnMenu.addEventListener('click', () => {
+            isPlaying = false;
+            stopFallbackSynthBeat();
+            if (hasCustomAudio) bgAudio.pause();
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            congratsBox.classList.add('hidden');
+            startModal.classList.remove('hidden');
+            btnMenu.classList.add('hidden');
+        });
+
+        document.getElementById('btnCongratsPlayAgain').addEventListener('click', () => {
+            selectLevel(currentLevel);
+        });
+
+        document.getElementById('btnRetry').addEventListener('click', () => {
+            selectLevel(currentLevel);
+        });
+
+        document.getElementById('btnNextLevel').addEventListener('click', () => {
+            if (currentLevel < 3) {
+                selectLevel(currentLevel + 1);
+            } else {
+                resultModal.classList.add('hidden');
+                startModal.classList.remove('hidden');
+                btnMenu.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
