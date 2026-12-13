@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>健康飲食小達人 | Healthy Diet Avatar Adventure (2 Players)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: 'Fredoka', 'Nunito', 'Noto Sans TC', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #FFF5F7 0%, #FFFBEB 35%, #F0FDF4 70%, #EFF6FF 100%);
+      color: #2D3748;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* Ambient Floating Kawaii Food Background Layer */
+    .food-bg-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .floating-food {
+      position: absolute;
+      opacity: 0.24;
+      filter: drop-shadow(0 4px 6px rgba(244, 114, 182, 0.15));
+      animation: foodDrift 7s ease-in-out infinite;
+    }
+
+    @keyframes foodDrift {
+      0%, 100% { transform: translateY(0px) rotate(-6deg) scale(1); }
+      50% { transform: translateY(-14px) rotate(8deg) scale(1.06); }
+    }
+
+    /* Split Screen Layout for iPad Landscape & Responsive */
+    .split-container {
+      display: flex;
+      flex-direction: row;
+      width: 100vw;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 820px) {
+      .split-container {
+        flex-direction: column;
+      }
+      .player-pane {
+        width: 100% !important;
+        border-right: none !important;
+        border-bottom: 5px dashed #F9A8D4;
+      }
+    }
+
+    .player-pane {
+      width: 50%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: background 0.3s ease;
+      overflow: hidden;
+    }
+
+    /* Player 1: Strawberry Coral, Sunshine Yellow & Berry Pink Candy Theme */
+    .player-1-bg {
+      background:
+        radial-gradient(circle at 15% 15%, rgba(254, 205, 211, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(253, 230, 138, 0.55) 0%, transparent 45%),
+        linear-gradient(180deg, rgba(255, 241, 242, 0.9) 0%, rgba(255, 247, 237, 0.92) 50%, rgba(254, 249, 195, 0.88) 100%);
+      border-right: 5px dashed #FB7185;
+    }
+
+    /* Player 2: Mint Melon, Sky Cyan & Grape Lavender Candy Theme */
+    .player-2-bg {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(167, 243, 208, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(221, 214, 254, 0.55) 0%, transparent 45%),
+        linear-gradient(180deg, rgba(236, 253, 245, 0.9) 0%, rgba(240, 249, 255, 0.92) 50%, rgba(245, 243, 255, 0.88) 100%);
+    }
+
+    /* Subtle Polka Dot Overlay inside each Player Pane */
+    .player-pane::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.85) 2.5px, transparent 2.5px);
+      background-size: 24px 24px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .player-pane > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Custom Glossy Bubbly 3D Buttons */
+    .btn-3d {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+    }
+    .btn-3d:hover {
+      filter: brightness(1.03);
+    }
+    .btn-3d:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    /* Step Pills */
+    .step-pill {
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .step-pill.active {
+      transform: scale(1.12) rotate(-2deg);
+      font-weight: 900;
+    }
+
+    /* Avatar Stage occupying 70% of player block with Cute Pastel Frame */
+    .avatar-stage-70 {
+      width: 70%;
+      margin: 0 auto;
+      aspect-ratio: 1 / 0.92;
+      max-height: 310px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(254, 240, 138, 0.35) 0%, transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(251, 207, 232, 0.35) 0%, transparent 40%),
+        radial-gradient(circle at 50% 45%, #FFFFFF 0%, #FFFDF9 72%, #FDF2F8 100%);
+      border-radius: 32px;
+      border: 5px solid #FFFFFF;
+      box-shadow:
+        0 12px 28px rgba(236, 72, 153, 0.12),
+        0 4px 0 rgba(244, 114, 182, 0.25),
+        inset 0 0 24px rgba(255, 255, 255, 0.95);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Cute Card Styling */
+    .cute-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-radius: 24px;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06), 0 3px 0 rgba(203, 213, 225, 0.5);
+    }
+
+    /* Cute Floating & Breathing Animations */
+    @keyframes floatIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes bounceHappy {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.03); }
+    }
+    @keyframes swayWobble {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+    @keyframes spinSlow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.9) rotate(-5deg); opacity: 0.75; }
+      50% { transform: scale(1.15) rotate(8deg); opacity: 1; }
+    }
+    @keyframes bubblePop {
+      0% { transform: scale(0.75) translateY(6px); opacity: 0; }
+      70% { transform: scale(1.04) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .anim-float { animation: floatIdle 3s ease-in-out infinite; }
+    .anim-happy { animation: bounceHappy 1.6s ease-in-out infinite; }
+    .anim-wobble { animation: swayWobble 2.5s ease-in-out infinite; }
+    .anim-spin { animation: spinSlow 8s linear infinite; }
+    .anim-twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+    .anim-bubble { animation: bubblePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* Cute Avatar Speech Bubble in Step 4 */
+    .speech-bubble {
+      position: relative;
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 18px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12), 0 2px 0 rgba(244, 114, 182, 0.25);
+    }
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      left: -10px;
+      top: 26px;
+      border-width: 8px 11px 8px 0;
+      border-style: solid;
+      border-color: transparent #FFFFFF transparent transparent;
+      filter: drop-shadow(-2px 1px 1px rgba(15, 23, 42, 0.08));
+    }
+
+    /* Custom Scrollbars for Food Lists */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(244, 114, 182, 0.45);
+      border-radius: 999px;
+    }
+
+    /* Color Swatch Ring */
+    .swatch-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid #FFF;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .swatch-btn.selected {
+      transform: scale(1.22);
+      outline: 3px solid #EC4899;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(5px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cheerful Ambient Floating Kawaii Food Background Layer -->
+  <div class="food-bg-layer" aria-hidden="true">
+    <!-- Left / Player 1 Side Food Illustrations -->
+    <span class="floating-food text-4xl" style="top: 4%; left: 3%; animation-delay: 0s;">🍓</span>
+    <span class="floating-food text-3xl" style="top: 16%; left: 42%; animation-delay: 1.1s;">🥑</span>
+    <span class="floating-food text-4xl" style="top: 32%; left: 2%; animation-delay: 2.2s;">🥕</span>
+    <span class="floating-food text-3xl" style="top: 48%; left: 44%; animation-delay: 0.7s;">🍙</span>
+    <span class="floating-food text-4xl" style="top: 66%; left: 4%; animation-delay: 1.8s;">🍌</span>
+    <span class="floating-food text-3xl" style="top: 82%; left: 41%; animation-delay: 2.9s;">🍳</span>
+    <span class="floating-food text-4xl" style="top: 91%; left: 6%; animation-delay: 1.4s;">🍉</span>
+
+    <!-- Center Divider Cute Food Icons -->
+    <span class="floating-food text-3xl" style="top: 10%; left: 49%; animation-delay: 0.5s;">🍎</span>
+    <span class="floating-food text-3xl" style="top: 56%; left: 48.5%; animation-delay: 2.0s;">🥦</span>
+    <span class="floating-food text-3xl" style="top: 88%; left: 49%; animation-delay: 1.2s;">🥛</span>
+
+    <!-- Right / Player 2 Side Food Illustrations -->
+    <span class="floating-food text-4xl" style="top: 5%; right: 4%; animation-delay: 0.9s;">🍊</span>
+    <span class="floating-food text-3xl" style="top: 19%; right: 42%; animation-delay: 2.4s;">🌽</span>
+    <span class="floating-food text-4xl" style="top: 36%; right: 3%; animation-delay: 1.5s;">🫐</span>
+    <span class="floating-food text-3xl" style="top: 52%; right: 43%; animation-delay: 0.3s;">🍞</span>
+    <span class="floating-food text-4xl" style="top: 70%; right: 4%; animation-delay: 2.7s;">🍑</span>
+    <span class="floating-food text-3xl" style="top: 84%; right: 41%; animation-delay: 1.0s;">🥗</span>
+    <span class="floating-food text-4xl" style="top: 92%; right: 6%; animation-delay: 2.1s;">🍍</span>
+  </div>
+
+  <!-- Top Floating Comparison Banner (Appears when both players reach Step 4) -->
+  <div id="both-complete-banner" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-50 bg-gradient-to-r from-rose-400 via-amber-400 to-emerald-400 text-white px-6 py-3 rounded-full shadow-2xl border-4 border-white flex items-center gap-3 animate-bounce">
+    <span class="text-2xl">🏆</span>
+    <span class="font-black text-sm md:text-base drop-shadow">雙人挑戰完成！Both Players Finished! 快看看誰是健康飲食小達人！🎉</span>
+    <button onclick="document.getElementById('both-complete-banner').classList.add('hidden')" class="bg-white/30 hover:bg-white/50 rounded-full w-7 h-7 flex items-center justify-center font-black">✕</button>
+  </div>
+
+  <!-- Main 2-Player Split Screen Container -->
+  <div class="split-container" id="app-container">
+    <!-- Player 1 (Left 50%) -->
+    <section id="player-1-pane" class="player-pane player-1-bg p-3 md:p-4"></section>
+
+    <!-- Player 2 (Right 50%) -->
+    <section id="player-2-pane" class="player-pane player-2-bg p-3 md:p-4"></section>
+  </div>
+
+  <!-- Reference Modal for metabolab.tw Calculator -->
+  <div id="ref-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-gradient-to-b from-white to-emerald-50 rounded-3xl max-w-lg w-full p-6 shadow-2xl border-4 border-emerald-400">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-xl font-black text-emerald-700 flex items-center gap-2">
+          <span>🧮</span> 兒童每日熱量計算參考 (Metabolab)
+        </h3>
+        <button onclick="closeRefModal()" class="w-9 h-9 rounded-full bg-rose-100 hover:bg-rose-200 font-black text-rose-600">✕</button>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed mb-4">
+        根據衛生福利部國人膳食營養素參考攝取量及兒童基礎代謝公式（參考 <strong>metabolab.tw/calculators/children-calories</strong>）：
+      </p>
+      <div class="bg-white rounded-2xl p-4 mb-4 space-y-2 text-sm border-2 border-emerald-200 shadow-sm">
+        <div class="flex justify-between font-black text-sky-700">
+          <span>👦 11–12 歲男生 (標準活動量)：</span>
+          <span>約 2,050 kcal / 天</span>
+        </div>
+        <div class="flex justify-between font-black text-pink-600">
+          <span>👧 11–12 歲女生 (標準活動量)：</span>
+          <span>約 1,800 kcal / 天</span>
+        </div>
+        <p class="text-xs text-slate-500 pt-1">
+          * 本遊戲會依據你輸入的「年齡、身高、體重與活動量」精準微調計算出專屬你的每日目標熱量！
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3 justify-end">
+        <a href="https://metabolab.tw/calculators/children-calories" target="_blank" rel="noopener noreferrer"
+           class="btn-3d bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-black px-4 py-2.5 rounded-2xl text-sm flex items-center gap-2">
+          <span>🌐</span> 開啟 metabolab.tw 官方計算機
+        </a>
+        <button onclick="closeRefModal()" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 font-black px-4 py-2.5 rounded-2xl text-sm">
+          返回遊戲 Back
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * GAME DATA & NUTRITION DATABASE
+     * ============================================================================
+     */
+    const HAIR_COLORS = [
+      { id: 'blonde', label: '金色 Blonde', hex: '#F6D065', shadow: '#D4A838' },
+      { id: 'brown',  label: '棕色 Brown',  hex: '#7B4B2A', shadow: '#543119' },
+      { id: 'black',  label: '黑色 Black',  hex: '#231F20', shadow: '#0F0D0E' }
+    ];
+
+    const EYE_COLORS = [
+      { id: 'blue',  label: '藍色 Blue',  hex: '#3B82F6' },
+      { id: 'brown', label: '棕色 Brown', hex: '#6E472B' },
+      { id: 'black', label: '黑色 Black', hex: '#1E1E24' }
+    ];
+
+    const GIRL_TOPS = [
+      { id: 'orange', label: '橘色上衣 Orange', hex: '#FF8C42', dark: '#D9651E', light: '#FFB07A' },
+      { id: 'blue',   label: '藍色上衣 Blue',   hex: '#6DA4E0', dark: '#467BB8', light: '#99C2F0' },
+      { id: 'green',  label: '綠色上衣 Green',  hex: '#57B868', dark: '#388E47', light: '#88D896' }
+    ];
+
+    const GIRL_PANTS = [
+      { id: 'red',   label: '紅色褲子 Red',   hex: '#E54B4B', dark: '#B52B2B', light: '#F47C7C' },
+      { id: 'pink',  label: '粉色褲子 Pink',  hex: '#EE7B8E', dark: '#C75266', light: '#F8A5B3' },
+      { id: 'black', label: '黑色褲子 Black', hex: '#343640', dark: '#1D1E24', light: '#565968' }
+    ];
+
+    const BOY_TOPS = [
+      { id: 'blue',  label: '藍色上衣 Blue',  hex: '#284B8C', dark: '#1A3263', light: '#4A73BD' },
+      { id: 'green', label: '綠色上衣 Green', hex: '#367C4D', dark: '#215432', light: '#5AA673' },
+      { id: 'black', label: '黑色上衣 Black', hex: '#2B2D36', dark: '#17181E', light: '#4A4D5C' }
+    ];
+
+    const BOY_PANTS = [
+      { id: 'blue',     label: '天藍褲子 Blue',      hex: '#5A96E3', dark: '#366CB5', light: '#88B7F2' },
+      { id: 'yellow',   label: '黃色褲子 Yellow',    hex: '#E5A93B', dark: '#B87E19', light: '#F5C76E' },
+      { id: 'darkblue', label: '深藍褲子 Dark Blue', hex: '#2E323D', dark: '#1B1E26', light: '#4B5061' }
+    ];
+
+    const MEAL_TYPES = [
+      { id: 'breakfast', name: '早餐 Breakfast', icon: '🌅', color: 'amber' },
+      { id: 'lunch',     name: '午餐 Lunch',     icon: '☀️', color: 'orange' },
+      { id: 'dinner',    name: '晚餐 Dinner',    icon: '🌙', color: 'indigo' }
+    ];
+
+    const FOOD_CATEGORIES = [
+      {
+        id: 'grain',
+        name: '全穀雜糧',
+        en: 'Grain',
+        icon: '🌾',
+        bg: 'bg-amber-100 border-amber-400 text-amber-900',
+        activeBg: 'bg-amber-400 text-white border-amber-600',
+        items: [
+          { id: 'g1', name: '糙米飯', en: 'Brown Rice', emoji: '🍚', kcal: 280, portion: '1碗' },
+          { id: 'g2', name: '全麥吐司', en: 'Wheat Toast', emoji: '🍞', kcal: 160, portion: '2片' },
+          { id: 'g3', name: '烤地瓜', en: 'Sweet Potato', emoji: '🍠', kcal: 140, portion: '1條' },
+          { id: 'g4', name: '燕麥粥', en: 'Oatmeal', emoji: '🥣', kcal: 180, portion: '1碗' },
+          { id: 'g5', name: '甜玉米', en: 'Sweet Corn', emoji: '🌽', kcal: 150, portion: '1根' }
+        ]
+      },
+      {
+        id: 'protein',
+        name: '豆蛋奶蛋白',
+        en: 'Protein',
+        icon: '🥚',
+        bg: 'bg-yellow-100 border-yellow-400 text-yellow-900',
+        activeBg: 'bg-yellow-500 text-white border-yellow-700',
+        items: [
+          { id: 'p1', name: '水煮蛋', en: 'Boiled Egg', emoji: '🥚', kcal: 75, portion: '1顆' },
+          { id: 'p2', name: '無糖豆漿', en: 'Soy Milk', emoji: '🥛', kcal: 110, portion: '1杯' },
+          { id: 'p3', name: '嫩豆腐', en: 'Steamed Tofu', emoji: '🧈', kcal: 90, portion: '半盒' },
+          { id: 'p4', name: '原味優格', en: 'Greek Yogurt', emoji: '🍨', kcal: 120, portion: '1杯' },
+          { id: 'p5', name: '水煮毛豆', en: 'Edamame', emoji: '🫛', kcal: 100, portion: '1小碟' }
+        ]
+      },
+      {
+        id: 'meat',
+        name: '肉類魚類',
+        en: 'Meat',
+        icon: '🍗',
+        bg: 'bg-rose-100 border-rose-400 text-rose-900',
+        activeBg: 'bg-rose-500 text-white border-rose-700',
+        items: [
+          { id: 'm1', name: '香煎雞胸肉', en: 'Chicken Breast', emoji: '🍗', kcal: 165, portion: '1份' },
+          { id: 'm2', name: '清蒸鮭魚', en: 'Steamed Salmon', emoji: '🐟', kcal: 210, portion: '1片' },
+          { id: 'm3', name: '瘦豬肉片', en: 'Lean Pork', emoji: '🥩', kcal: 170, portion: '1份' },
+          { id: 'm4', name: '嫩煎牛肉', en: 'Beef Steak', emoji: '🍖', kcal: 200, portion: '1份' },
+          { id: 'm5', name: '烤鱈魚排', en: 'Baked Cod', emoji: '🐠', kcal: 140, portion: '1片' }
+        ]
+      },
+      {
+        id: 'vegetables',
+        name: '蔬菜類',
+        en: 'Vegetables',
+        icon: '🥦',
+        bg: 'bg-emerald-100 border-emerald-400 text-emerald-900',
+        activeBg: 'bg-emerald-500 text-white border-emerald-700',
+        items: [
+          { id: 'v1', name: '綠花椰菜', en: 'Broccoli', emoji: '🥦', kcal: 45, portion: '1碟' },
+          { id: 'v2', name: '清炒菠菜', en: 'Spinach', emoji: '🥬', kcal: 40, portion: '1碟' },
+          { id: 'v3', name: '甜紅蘿蔔', en: 'Carrots', emoji: '🥕', kcal: 45, portion: '1碟' },
+          { id: 'v4', name: '小番茄', en: 'Cherry Tomato', emoji: '🍅', kcal: 35, portion: '10顆' },
+          { id: 'v5', name: '涼拌小黃瓜', en: 'Cucumber', emoji: '🥒', kcal: 30, portion: '1碟' }
+        ]
+      },
+      {
+        id: 'fruit',
+        name: '水果類',
+        en: 'Fruit',
+        icon: '🍎',
+        bg: 'bg-purple-100 border-purple-400 text-purple-900',
+        activeBg: 'bg-purple-500 text-white border-purple-700',
+        items: [
+          { id: 'f1', name: '脆甜蘋果', en: 'Apple', emoji: '🍎', kcal: 80, portion: '1顆' },
+          { id: 'f2', name: '黃香蕉', en: 'Banana', emoji: '🍌', kcal: 105, portion: '1根' },
+          { id: 'f3', name: '鮮甜柳丁', en: 'Orange', emoji: '🍊', kcal: 65, portion: '1顆' },
+          { id: 'f4', name: '珍珠芭樂', en: 'Guava', emoji: '🍐', kcal: 70, portion: '半顆' },
+          { id: 'f5', name: '新鮮草莓', en: 'Strawberries', emoji: '🍓', kcal: 50, portion: '8顆' }
+        ]
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * PLAYER STATE MANAGEMENT
+     * ============================================================================
+     */
+    function createDefaultPlayer(id, defaultGender) {
+      return {
+        id,
+        name: id === 1 ? '玩家 1 (Player 1)' : '玩家 2 (Player 2)',
+        step: 1,
+        gender: defaultGender, // 'girl' | 'boy'
+        customImage: {
+          girl: null,
+          boy: null
+        },
+        useUploadedImg: false, // toggles between uploaded PNG/JPG and built-in storybook illustration
+        hairColor: defaultGender === 'girl' ? 'brown' : 'black',
+        eyeColor: 'brown',
+        topColor: defaultGender === 'girl' ? 'blue' : 'blue',
+        pantsColor: defaultGender === 'girl' ? 'pink' : 'darkblue',
+        // Step 2 Body Metrics
+        age: 11,
+        height: defaultGender === 'girl' ? 145 : 147,
+        weight: defaultGender === 'girl' ? 37 : 39,
+        activity: 'moderate', // 'light' | 'moderate' | 'active'
+        targetCalories: defaultGender === 'girl' ? 1800 : 2050,
+        // Step 3 Meals
+        activeMeal: 'breakfast',
+        activeCategory: 'grain',
+        meals: {
+          breakfast: [],
+          lunch: [],
+          dinner: []
+        }
+      };
+    }
+
+    const players = {
+      1: createDefaultPlayer(1, 'girl'),
+      2: createDefaultPlayer(2, 'boy')
+    };
+
+    // Cache loaded HTMLImageElement objects & pre-analyzed region masks per image URL/dataURL
+    const imageCache = {};
+    const maskCache = {};
+
+    function loadAndAnalyzeImage(src, gender, callback) {
+      if (imageCache[src] && maskCache[src + '_' + gender]) {
+        callback(imageCache[src], maskCache[src + '_' + gender]);
+        return;
+      }
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        imageCache[src] = img;
+        maskCache[src + '_' + gender] = analyzeCharacterRegions(img, gender);
+        callback(img, maskCache[src + '_' + gender]);
+      };
+      img.src = src;
+    }
+
+    /**
+     * ============================================================================
+     * SMART HTML5 CANVAS ANATOMICAL & COLOR SEGMENTATION ENGINE
+     * Segments Hair, Eyes, Top Shirt, and Pants on uploaded girl.png / boy.png
+     * while preserving skin tones, white background, outlines, and hand-drawn texture.
+     * ============================================================================
+     */
+    function analyzeCharacterRegions(img, gender) {
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      const ctx = off.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      // 1. Find non-white / non-black / non-transparent character bounding box
+      let minX = w, maxX = 0, minY = h, maxY = 0;
+      const isBg = new Uint8Array(w * h);
+
+      // Detect whether outer border is predominantly black (like girl.jpg/boy.jpg) or white
+      const cornerIdx = 0;
+      const isBlackBg = data[cornerIdx] < 25 && data[cornerIdx + 1] < 25 && data[cornerIdx + 2] < 25 && data[cornerIdx + 3] > 200;
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+          // Treat transparent, near-pure white, or pure black matte background as background
+          if (a < 25 || (r > 244 && g > 244 && b > 244) || (isBlackBg && r < 16 && g < 16 && b < 16)) {
+            isBg[y * w + x] = 1;
+          } else {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      if (maxX <= minX || maxY <= minY) {
+        minX = 0; maxX = w - 1; minY = 0; maxY = h - 1;
+      }
+
+      const charW = maxX - minX;
+      const charH = maxY - minY;
+
+      // Region map: 0 = preserve (skin/bg/shoes/bag), 1 = hair, 2 = eyes, 3 = top, 4 = pants
+      const regionMap = new Uint8Array(w * h);
+      const lumMap = new Float32Array(w * h);
+
+      // Helper: RGB to HSL
+      function rgbToHsl(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h = 0, s = 0, l = (max + min) / 2;
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          switch (max) {
+            case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+            case g: h = (b - r) / d + 2; break;
+            case b: h = (r - g) / d + 4; break;
+          }
+          h *= 60;
+        }
+        return [h, s, l];
+      }
+
+      // Helper: Warm peach/tan skin tone detector (excludes warm skin from hair/top recoloring)
+      function isSkinTone(r, g, b, h, s, l) {
+        // Warm peach/apricot range: Hue 8..44, moderate saturation, medium-high lightness
+        if (h >= 8 && h <= 44 && s >= 0.16 && s <= 0.68 && l >= 0.46 && l <= 0.88) {
+          if (r > g && g > b && (r - b) > 18) return true;
+        }
+        // Rosy blush on cheeks
+        if ((h >= 345 || h <= 16) && s >= 0.25 && s <= 0.65 && l >= 0.58 && l <= 0.85) {
+          return true;
+        }
+        return false;
+      }
+
+      for (let y = minY; y <= maxY; y++) {
+        const ny = (y - minY) / charH; // Normalized vertical position 0.0 (top of head) -> 1.0 (shoes)
+        for (let x = minX; x <= maxX; x++) {
+          const idx = y * w + x;
+          if (isBg[idx]) continue;
+
+          const nx = (x - minX) / charW; // Normalized horizontal position 0.0 -> 1.0
+          const i = idx * 4;
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          const [hue, sat, lum] = rgbToHsl(r, g, b);
+          lumMap[idx] = lum;
+
+          const skin = isSkinTone(r, g, b, hue, sat, lum);
+
+          // ZONE A: EYE REGION (Dark iris pixels inside upper-middle face box)
+          const inEyeBox = gender === 'girl'
+            ? (ny >= 0.145 && ny <= 0.215 && nx >= 0.44 && nx <= 0.66)
+            : (ny >= 0.155 && ny <= 0.235 && nx >= 0.34 && nx <= 0.60);
+
+          if (inEyeBox && lum < 0.36 && sat < 0.55) {
+            regionMap[idx] = 2; // Eyes
+            continue;
+          }
+
+          // ZONE B: HAIR REGION (Upper head & side ponytail/bangs, excluding skin & scrunchie)
+          const inHairY = gender === 'girl' ? (ny >= 0.0 && ny <= 0.34) : (ny >= 0.0 && ny <= 0.25);
+          if (inHairY && !skin) {
+            // Exclude girl's pink hair tie around top-left of ponytail
+            const isGirlScrunchie = gender === 'girl' && ny < 0.13 && nx < 0.46 && (hue > 315 || hue < 15) && sat > 0.32 && lum > 0.50;
+            if (!isGirlScrunchie && lum < 0.72) {
+              regionMap[idx] = 1; // Hair
+              continue;
+            }
+          }
+
+          // ZONE C: TOP / SHIRT REGION
+          const inTopY = gender === 'girl' ? (ny > 0.29 && ny <= 0.535) : (ny > 0.24 && ny <= 0.555);
+          if (inTopY && !skin) {
+            if (gender === 'girl') {
+              // Exclude tan crossbody purse on right hip (warm tan/beige hue 24..48, lum > 0.55)
+              const isBag = (nx > 0.50 && ny > 0.36) && (hue >= 20 && hue <= 52 && sat >= 0.18 && lum >= 0.52);
+              // Target blue/cool-toned ruffled top or any non-skin garment in upper torso
+              if (!isBag && lum < 0.88) {
+                regionMap[idx] = 3; // Top
+                continue;
+              }
+            } else {
+              // Boy: includes navy sleeves & cream raglan torso, excluding yellow backpack straps on outer shoulders if desired or tinting entire sweater
+              const isYellowStrap = (hue >= 36 && hue <= 58 && sat > 0.42 && lum > 0.45 && (nx < 0.36 || nx > 0.64));
+              if (!isYellowStrap && lum < 0.94) {
+                regionMap[idx] = 3; // Top
+                continue;
+              }
+            }
+          }
+
+          // ZONE D: PANTS / TROUSERS REGION
+          const inPantsY = gender === 'girl' ? (ny > 0.525 && ny <= 0.895) : (ny > 0.545 && ny <= 0.935);
+          if (inPantsY && !skin) {
+            // Exclude girl's tan purse overlapping top-right of pants
+            const isBag = gender === 'girl' && (nx > 0.52 && ny < 0.64) && (hue >= 20 && hue <= 52 && sat >= 0.18 && lum >= 0.50);
+            if (!isBag && lum < 0.88) {
+              regionMap[idx] = 4; // Pants
+              continue;
+            }
+          }
+        }
+      }
+
+      return { w, h, minX, maxX, minY, maxY, regionMap, lumMap };
+    }
+
+    /**
+     * Renders a dynamically recolored + body-morphed HTML5 Canvas for uploaded girl.png / boy.png
+     */
+    function renderRecoloredCanvas(pid, p, img, analysis, bodyStatus) {
+      const { w, h, minX, maxX, minY, maxY, regionMap, lumMap } = analysis;
+
+      const hairObj = HAIR_COLORS.find(x => x.id === p.hairColor) || HAIR_COLORS[1];
+      const eyeObj  = EYE_COLORS.find(x => x.id === p.eyeColor) || EYE_COLORS[1];
+      const topList = p.gender === 'girl' ? GIRL_TOPS : BOY_TOPS;
+      const pantsList = p.gender === 'girl' ? GIRL_PANTS : BOY_PANTS;
+      const topObj   = topList.find(x => x.id === p.topColor) || topList[0];
+      const pantsObj = pantsList.find(x => x.id === p.pantsColor) || pantsList[0];
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        return [
+          parseInt(clean.substring(0, 2), 16),
+          parseInt(clean.substring(2, 4), 16),
+          parseInt(clean.substring(4, 6), 16)
+        ];
+      }
+
+      const targetColors = {
+        1: hexToRgb(hairObj.hex),
+        2: hexToRgb(eyeObj.hex),
+        3: hexToRgb(topObj.hex),
+        4: hexToRgb(pantsObj.hex)
+      };
+
+      // Step 1: Recolor segmented pixels while preserving illustration shading & texture
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = w;
+      tempCanvas.height = h;
+      const tCtx = tempCanvas.getContext('2d');
+      tCtx.drawImage(img, 0, 0, w, h);
+
+      const frame = tCtx.getImageData(0, 0, w, h);
+      const d = frame.data;
+
+      // Check if uploaded image had a solid black matte background and make it transparent so it blends cleanly on the pastel stage
+      const hasBlackMatte = d[0] < 20 && d[1] < 20 && d[2] < 20 && d[3] > 200;
+
+      for (let idx = 0; idx < w * h; idx++) {
+        const i = idx * 4;
+        if (hasBlackMatte && d[i] < 16 && d[i + 1] < 16 && d[i + 2] < 16) {
+          d[i + 3] = 0;
+          continue;
+        }
+        const region = regionMap[idx];
+        if (region === 0) continue;
+
+        const [tr, tg, tb] = targetColors[region];
+        const origLum = lumMap[idx];
+
+        // Normalize luminance shading so dark hair/pants can still become bright blonde/yellow/pink!
+        // Maps original pixel shading into a balanced [0.42 .. 1.38] shading multiplier
+        let shade = 0.55 + origLum * 0.95;
+        if (region === 1 || region === 4) {
+          // Boost shading range for naturally dark hair or dark boy trousers
+          shade = 0.62 + Math.pow(origLum, 0.72) * 0.88;
+        }
+        if (region === 2) {
+          // Keep iris dark center rich while tinting iris color clearly
+          shade = 0.45 + origLum * 1.35;
+        }
+
+        // Preserve texture detail from original RGB channels
+        const origAvg = (d[i] + d[i + 1] + d[i + 2]) / 3 || 1;
+        const texR = d[i] / origAvg;
+        const texG = d[i + 1] / origAvg;
+        const texB = d[i + 2] / origAvg;
+
+        // Blend 82% pure target color + 18% original texture grain for authentic watercolor/crayon look
+        const nr = tr * shade * (0.82 + 0.18 * texR);
+        const ng = tg * shade * (0.82 + 0.18 * texG);
+        const nb = tb * shade * (0.82 + 0.18 * texB);
+
+        d[i]     = Math.max(0, Math.min(255, nr));
+        d[i + 1] = Math.max(0, Math.min(255, ng));
+        d[i + 2] = Math.max(0, Math.min(255, nb));
+      }
+
+      tCtx.putImageData(frame, 0, 0);
+
+      // Step 2: Apply Step 4 Slim / Fit / Chubby anatomical horizontal morphing if in Step 4
+      const outCanvas = document.getElementById(`avatar-canvas-${pid}`);
+      if (!outCanvas) return;
+
+      outCanvas.width = w;
+      outCanvas.height = h;
+      const oCtx = outCanvas.getContext('2d');
+      oCtx.clearRect(0, 0, w, h);
+
+      if (!bodyStatus || bodyStatus.type === 'fit') {
+        oCtx.drawImage(tempCanvas, 0, 0);
+        return;
+      }
+
+      // Row-by-row smooth anatomical warping (keeps head undistorted while slimming or widening cheeks, torso & legs!)
+      const charH = maxY - minY || h;
+      const centerX = (minX + maxX) / 2;
+      const torsoTargetScale = bodyStatus.type === 'chubby' ? 1.26 : 0.80;
+      const cheekTargetScale = bodyStatus.type === 'chubby' ? 1.12 : 0.92;
+
+      for (let y = 0; y < h; y++) {
+        const ny = (y - minY) / charH;
+        let rowScaleX = 1.0;
+
+        if (ny >= 0.15 && ny <= 0.25) {
+          // Cheek area gentle morph
+          const t = Math.sin(((ny - 0.15) / 0.10) * Math.PI);
+          rowScaleX = 1.0 + (cheekTargetScale - 1.0) * t;
+        } else if (ny > 0.25 && ny <= 0.88) {
+          // Torso, arms & pants smooth curve morph
+          const t = Math.sin(Math.min(1, (ny - 0.25) / 0.55) * Math.PI * 0.85);
+          rowScaleX = 1.0 + (torsoTargetScale - 1.0) * t;
+        }
+
+        const dstW = w * rowScaleX;
+        const dstX = centerX - (centerX * rowScaleX);
+        oCtx.drawImage(tempCanvas, 0, y, w, 1, dstX, y, dstW, 1);
+      }
+    }
+
+    // Attempt to preload local girl.png and boy.png if present in same directory
+    function tryPreloadLocalAssets() {
+      ['girl', 'boy'].forEach(gender => {
+        const src = `${gender}.png`;
+        const img = new Image();
+        img.onload = () => {
+          loadAndAnalyzeImage(src, gender, () => {
+            [1, 2].forEach(pid => {
+              players[pid].customImage[gender] = src;
+              if (players[pid].gender === gender) {
+                players[pid].useUploadedImg = true;
+              }
+            });
+            renderAll();
+          });
+        };
+        img.onerror = () => {
+          // Gracefully stick to built-in interactive vector avatar when local PNGs aren't uploaded yet
+        };
+        img.src = src;
+      });
+    }
+
+    /**
+     * ============================================================================
+     * PEDIATRIC CALORIE & NUTRITION CALCULATION HELPERS
+     * ============================================================================
+     */
+    function calculateRecommendedCalories(p) {
+      // Base reference for 11-12 yrs: ~2,050 kcal for boys, ~1,800 kcal for girls
+      const baseRef = p.gender === 'boy' ? 2050 : 1800;
+      const refHeight = p.gender === 'boy' ? 147 : 145;
+      const refWeight = p.gender === 'boy' ? 39 : 37;
+
+      const ageDiff = (p.age - 11.5) * (p.gender === 'boy' ? 65 : 50);
+      const heightDiff = (p.height - refHeight) * 5;
+      const weightDiff = (p.weight - refWeight) * 11;
+
+      const activityMult = p.activity === 'light' ? 0.90 : (p.activity === 'active' ? 1.12 : 1.0);
+      const raw = (baseRef + ageDiff + heightDiff + weightDiff) * activityMult;
+      return Math.max(1200, Math.min(3200, Math.round(raw / 10) * 10));
+    }
+
+    function getMealCalories(p, mealKey) {
+      return (p.meals[mealKey] || []).reduce((sum, item) => sum + item.kcal, 0);
+    }
+
+    function getTotalConsumedCalories(p) {
+      return getMealCalories(p, 'breakfast') + getMealCalories(p, 'lunch') + getMealCalories(p, 'dinner');
+    }
+
+    function getBodyStatus(p) {
+      const total = getTotalConsumedCalories(p);
+      const ratio = total / p.targetCalories;
+
+      if (ratio < 0.85) {
+        return {
+          type: 'slim',
+          emoji: '🌱',
+          title: '偏瘦小豆芽 (Slim)',
+          badgeColor: 'bg-sky-100 text-sky-800 border-sky-300',
+          bubbleBorder: 'border-sky-300',
+          scaleX: 0.84,
+          scaleY: 1.02,
+          cheekRadius: 7.5,
+          speechZh: '肚子好餓喔！再多吃一點全穀飯和蛋白質，陪我一起長高高吧！',
+          speechEn: "I'm still hungry! Let's add more whole grains & protein to grow strong!",
+          advice: `你攝取了 ${total} kcal，比建議的 ${p.targetCalories} kcal 少了許多！記得多補充全穀雜糧與優質蛋白質，才會有滿滿力氣長高高喔！`
+        };
+      } else if (ratio <= 1.15) {
+        return {
+          type: 'fit',
+          emoji: '🏆',
+          title: '健康活力小達人 (Fit & Healthy)',
+          badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-400',
+          bubbleBorder: 'border-emerald-400',
+          scaleX: 1.0,
+          scaleY: 1.0,
+          cheekRadius: 9.5,
+          speechZh: '耶！營養剛剛好，我現在充滿活力、頭好壯壯！',
+          speechEn: 'Yay! Perfectly balanced meals—I feel super healthy and full of energy!',
+          advice: `太棒了！你攝取了 ${total} kcal，非常接近每日建議的 ${p.targetCalories} kcal！均衡飲食讓你充滿活力、頭好壯壯！`
+        };
+      } else {
+        return {
+          type: 'chubby',
+          emoji: '🧸',
+          title: '圓滾滾小可愛 (Chubby)',
+          badgeColor: 'bg-amber-100 text-amber-900 border-amber-400',
+          bubbleBorder: 'border-amber-400',
+          scaleX: 1.24,
+          scaleY: 0.98,
+          cheekRadius: 12.5,
+          speechZh: '吃太飽變圓滾滾啦！下次多吃蔬果、一起去運動吧！',
+          speechEn: "Whoa, I'm super full and chubby! Let's eat more veggies and exercise!",
+          advice: `哇！你攝取了 ${total} kcal，超過建議的 ${p.targetCalories} kcal 囉！下次可以多吃清爽蔬菜與水果，並搭配運動保持健康體態！`
+        };
+      }
+    }
+
+    /**
+     * ============================================================================
+     * STORYBOOK GOUACHE / COLORED-PENCIL ILLUSTRATION RENDERER
+     * Renders high-detail storybook illustrations matching girl.jpg & boy.jpg
+     * with tactile colored-pencil grain, exact outfits, accessories, and body morphs
+     * ============================================================================
+     */
+    function renderAvatarVisual(p, bodyStatus = null) {
+      const hairObj = HAIR_COLORS.find(h => h.id === p.hairColor) || HAIR_COLORS[1];
+      const eyeObj = EYE_COLORS.find(e => e.id === p.eyeColor) || EYE_COLORS[1];
+
+      const topList = p.gender === 'girl' ? GIRL_TOPS : BOY_TOPS;
+      const pantsList = p.gender === 'girl' ? GIRL_PANTS : BOY_PANTS;
+
+      const topObj = topList.find(t => t.id === p.topColor) || topList[0];
+      const pantsObj = pantsList.find(pt => pt.id === p.pantsColor) || pantsList[0];
+
+      // Body proportions for Step 4 transformation (or normal in Steps 1-3)
+      const isStep4 = bodyStatus !== null;
+      const sx = isStep4 ? bodyStatus.scaleX : 1.0;
+      const sy = isStep4 ? bodyStatus.scaleY : 1.0;
+      const cheekR = isStep4 ? bodyStatus.cheekRadius : 9.5;
+      const animClass = !isStep4
+        ? 'anim-float'
+        : (bodyStatus.type === 'fit' ? 'anim-happy' : (bodyStatus.type === 'chubby' ? 'anim-wobble' : 'anim-float'));
+
+      const uploadedSrc = p.customImage[p.gender];
+
+      // If player uploaded/loaded girl.png or boy.png AND chose to view it, render live HTML5 Recolored Canvas!
+      if (uploadedSrc && p.useUploadedImg) {
+        return `
+          <div class="relative w-full h-full flex items-center justify-center p-2 ${animClass}">
+            <!-- Cute Corner Food Stickers inside Avatar Stage -->
+            <span class="absolute top-2.5 left-3 text-lg anim-twinkle pointer-events-none select-none">${p.id === 1 ? '🍓' : '🥑'}</span>
+            <span class="absolute bottom-11 right-3 text-lg anim-twinkle pointer-events-none select-none" style="animation-delay: 0.8s;">${p.id === 1 ? '🍌' : '🍎'}</span>
+
+            <canvas id="avatar-canvas-${p.id}"
+              class="max-h-full max-w-full object-contain drop-shadow-md rounded-2xl transition-all duration-300"></canvas>
+            <!-- Live Color Tag Indicators overlaid neatly on corner -->
+            <div class="absolute bottom-2 left-2 right-2 bg-white/95 backdrop-blur-sm rounded-2xl px-2.5 py-1.5 shadow-sm border-2 ${p.id === 1 ? 'border-pink-200' : 'border-emerald-200'} flex items-center justify-between text-[11px] font-black">
+              <span class="flex items-center gap-1">髮 <i class="inline-block w-3.5 h-3.5 rounded-full border-2 border-white shadow" style="background:${hairObj.hex}"></i></span>
+              <span class="flex items-center gap-1">眼 <i class="inline-block w-3.5 h-3.5 rounded-full border-2 border-white shadow" style="background:${eyeObj.hex}"></i></span>
+              <span class="flex items-center gap-1">衣 <i class="inline-block w-3.5 h-3.5 rounded-full border-2 border-white shadow" style="background:${topObj.hex}"></i></span>
+              <span class="flex items-center gap-1">褲 <i class="inline-block w-3.5 h-3.5 rounded-full border-2 border-white shadow" style="background:${pantsObj.hex}"></i></span>
+            </div>
+          </div>
+        `;
+      }
+
+      const isGirl = p.gender === 'girl';
+      const uid = `${p.id}-${p.gender}`;
+
+      // Shared SVG Filters & Patterns for Storybook Colored-Pencil / Gouache Paper Grain Texture
+      const sharedDefs = `
+        <defs>
+          <!-- Warm Sunlit Skin Gradient -->
+          <radialGradient id="skin-${uid}" cx="48%" cy="38%" r="62%">
+            <stop offset="0%" stop-color="#FBD0A8"/>
+            <stop offset="68%" stop-color="#F1B788"/>
+            <stop offset="100%" stop-color="#E29E6E"/>
+          </radialGradient>
+          <linearGradient id="skinShade-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#EEA978"/>
+            <stop offset="100%" stop-color="#D98B5B"/>
+          </linearGradient>
+
+          <!-- Hair Gradients -->
+          <linearGradient id="hairGrad-${uid}" x1="15%" y1="0%" x2="85%" y2="100%">
+            <stop offset="0%" stop-color="${hairObj.hex}"/>
+            <stop offset="100%" stop-color="${hairObj.shadow}"/>
+          </linearGradient>
+
+          <!-- Top & Pants Gradients -->
+          <linearGradient id="topGrad-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${topObj.light}"/>
+            <stop offset="55%" stop-color="${topObj.hex}"/>
+            <stop offset="100%" stop-color="${topObj.dark}"/>
+          </linearGradient>
+          <linearGradient id="pantsGrad-${uid}" x1="15%" y1="0%" x2="85%" y2="100%">
+            <stop offset="0%" stop-color="${pantsObj.light}"/>
+            <stop offset="50%" stop-color="${pantsObj.hex}"/>
+            <stop offset="100%" stop-color="${pantsObj.dark}"/>
+          </linearGradient>
+
+          <!-- Tactile Colored-Pencil / Gouache Grain Filter -->
+          <filter id="pencilGrain-${uid}" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="7" result="noise"/>
+            <feColorMatrix type="matrix" values="
+              1 0 0 0 0
+              0 1 0 0 0
+              0 0 1 0 0
+              0 0 0 0.11 0" in="noise" result="coloredNoise"/>
+            <feComposite operator="in" in="coloredNoise" in2="SourceGraphic" result="clippedNoise"/>
+            <feBlend mode="multiply" in="SourceGraphic" in2="clippedNoise"/>
+          </filter>
+
+          <!-- Soft Ground Drop Shadow -->
+          <filter id="charShadow-${uid}" x="-20%" y="-10%" width="140%" height="130%">
+            <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#5B3A29" flood-opacity="0.16"/>
+          </filter>
+        </defs>
+      `;
+
+      // Aura sparkles for Step 4
+      const step4Aura = isStep4 ? (
+        bodyStatus.type === 'fit' ? `
+          <circle cx="130" cy="145" r="115" fill="none" stroke="#FBBF24" stroke-width="3" stroke-dasharray="10 8" class="anim-spin" style="transform-origin: 130px 145px;"/>
+          <text x="26" y="58" font-size="20">✨</text>
+          <text x="212" y="64" font-size="20">⭐</text>
+          <text x="28" y="218" font-size="18">💪</text>
+          <text x="210" y="218" font-size="18">🏆</text>
+        ` : bodyStatus.type === 'slim' ? `
+          <text x="28" y="60" font-size="18">💫</text>
+          <text x="208" y="66" font-size="18">🔋</text>
+        ` : `
+          <text x="26" y="62" font-size="18">🍔</text>
+          <text x="208" y="64" font-size="18">💦</text>
+        `
+      ) : '';
+
+      if (isGirl) {
+        // =========================================================================
+        // GIRL ILLUSTRATION (Matching girl.jpg: High wavy ponytail + pink scrunchie,
+        // 3-tier ruffled cami with front bow tie, star-print wide-leg palazzo pants,
+        // tan woven crossbody star bag, and blue slip-on sneakers)
+        // =========================================================================
+        return `
+          <svg viewBox="0 0 260 300" class="w-full h-full max-h-[285px] ${animClass}" style="overflow: visible;">
+            ${sharedDefs}
+            ${step4Aura}
+
+            <!-- Soft Ground Shadow -->
+            <ellipse cx="132" cy="285" rx="${62 * sx}" ry="9" fill="rgba(91, 58, 41, 0.14)" />
+
+            <g transform="translate(132, 165) scale(${sx}, ${sy}) translate(-132, -165)" filter="url(#charShadow-${uid})">
+              <g filter="url(#pencilGrain-${uid})">
+
+                <!-- 1. HIGH WAVY PONYTAIL (Back cascading curls) -->
+                <path d="M 116 28 C 96 20, 74 28, 64 46 C 54 64, 54 84, 60 100 C 54 116, 64 134, 80 140 C 92 145, 106 132, 110 108 C 113 88, 115 58, 122 38 Z"
+                      fill="url(#hairGrad-${uid})" />
+                <!-- Curly Wavy Strand Highlights & Wisps -->
+                <path d="M 86 36 C 72 54, 74 78, 68 100 C 65 114, 74 128, 86 134"
+                      fill="none" stroke="${hairObj.shadow}" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+                <path d="M 96 42 C 86 64, 88 88, 84 112"
+                      fill="none" stroke="${hairObj.hex}" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+                <!-- Outer wispy curl -->
+                <path d="M 62 66 C 50 76, 52 90, 60 96" fill="none" stroke="${hairObj.shadow}" stroke-width="2" stroke-linecap="round"/>
+
+                <!-- Cute Puffy Pink Scrunchie positioned right where ponytail joins crown -->
+                <g transform="translate(101, 29) rotate(-32)">
+                  <ellipse cx="-7" cy="0" rx="6" ry="5" fill="#F48FB1" stroke="#D86C91" stroke-width="1"/>
+                  <ellipse cx="0" cy="-2" rx="6.5" ry="5.5" fill="#F8A5C2" stroke="#D86C91" stroke-width="1"/>
+                  <ellipse cx="7" cy="0" rx="6" ry="5" fill="#F48FB1" stroke="#D86C91" stroke-width="1"/>
+                </g>
+
+                <!-- 2. BACK ARM (Left side of viewer, reaching toward hip) -->
+                <path d="M 108 104 Q 90 128 96 154" fill="none" stroke="url(#skinShade-${uid})" stroke-width="11" stroke-linecap="round" />
+
+                <!-- 3. ANKLES & BLUE SLIP-ON CANVAS SHOES -->
+                <!-- Left Leg / Ankle -->
+                <path d="M 96 244 L 88 268 L 102 270 L 111 244 Z" fill="url(#skinShade-${uid})" />
+                <!-- Right Leg / Ankle -->
+                <path d="M 156 244 L 164 268 L 178 266 L 170 244 Z" fill="url(#skin-${uid})" />
+
+                <!-- Left Blue Slip-on Shoe -->
+                <g>
+                  <path d="M 64 274 C 64 267, 82 260, 94 260 L 105 264 L 106 274 Z" fill="#6DA4E0" stroke="#4D80BA" stroke-width="1.2"/>
+                  <!-- White Toe Cap -->
+                  <path d="M 64 274 C 64 269, 71 266, 77 266 L 75 274 Z" fill="#F5EFE6"/>
+                  <!-- Cream Rubber Sole -->
+                  <path d="M 63 274 L 107 274 L 106 279 C 90 281, 72 280, 63 278 Z" fill="#EFE8DC" stroke="#C8BFA8" stroke-width="1"/>
+                </g>
+
+                <!-- Right Blue Slip-on Shoe -->
+                <g>
+                  <path d="M 160 264 L 174 261 C 185 262, 195 270, 196 277 L 160 275 Z" fill="#6DA4E0" stroke="#4D80BA" stroke-width="1.2"/>
+                  <!-- White Toe Cap -->
+                  <path d="M 183 266 C 190 268, 195 272, 196 277 L 182 277 Z" fill="#F5EFE6"/>
+                  <!-- Cream Rubber Sole -->
+                  <path d="M 159 274 L 197 277 L 196 282 C 184 284, 168 282, 159 278 Z" fill="#EFE8DC" stroke="#C8BFA8" stroke-width="1"/>
+                </g>
+
+                <!-- 4. WIDE-LEG STAR-PATTERNED PALAZZO PANTS -->
+                <g>
+                  <!-- Left Wide Pant Leg -->
+                  <path d="M 103 152 L 76 246 Q 99 253 125 247 L 133 176 Z"
+                        fill="url(#pantsGrad-${uid})" stroke="${pantsObj.dark}" stroke-width="1.3" stroke-linejoin="round"/>
+                  <!-- Right Wide Pant Leg -->
+                  <path d="M 131 152 L 133 176 L 138 250 Q 165 254 189 245 L 157 152 Z"
+                        fill="url(#pantsGrad-${uid})" stroke="${pantsObj.dark}" stroke-width="1.3" stroke-linejoin="round"/>
+                  <!-- High-waisted Ruched Waistband -->
+                  <path d="M 103 151 Q 130 155 157 151 L 158 160 Q 130 164 102 160 Z"
+                        fill="${pantsObj.dark}" opacity="0.35"/>
+                  <!-- Subtle Pleat Creases -->
+                  <path d="M 113 164 L 98 242" stroke="${pantsObj.dark}" stroke-width="1.3" opacity="0.35" stroke-linecap="round"/>
+                  <path d="M 146 164 L 160 245" stroke="${pantsObj.dark}" stroke-width="1.3" opacity="0.35" stroke-linecap="round"/>
+
+                  <!-- Scattered Little Creamy-White Stars across Pants -->
+                  <g fill="#FFF9F0" opacity="0.88">
+                    <polygon points="103,182 104.5,185 108,185.5 105.5,188 106,191 103,189.5 100,191 100.5,188 98,185.5 101.5,185" />
+                    <polygon points="94,212 95.5,215 99,215.5 96.5,218 97,221 94,219.5 91,221 91.5,218 89,215.5 92.5,215" />
+                    <polygon points="114,226 115.5,229 119,229.5 116.5,232 117,235 114,233.5 111,235 111.5,232 109,229.5 112.5,229" />
+                    <polygon points="86,236 87.3,238.5 90,239 88,241 88.5,243.5 86,242 83.5,243.5 84,241 82,239 84.7,238.5" />
+                    <polygon points="145,176 146.5,179 150,179.5 147.5,182 148,185 145,183.5 142,185 142.5,182 140,179.5 143.5,179" />
+                    <polygon points="163,196 164.5,199 168,199.5 165.5,202 166,205 163,203.5 160,205 160.5,202 158,199.5 161.5,199" />
+                    <polygon points="148,215 149.5,218 153,218.5 150.5,221 151,224 148,222.5 145,224 145.5,221 143,218.5 146.5,218" />
+                    <polygon points="172,226 173.5,229 177,229.5 174.5,232 175,235 172,233.5 169,235 169.5,232 167,229.5 170.5,229" />
+                    <polygon points="154,240 155.3,242.5 158,243 156,245 156.5,247.5 154,246 151.5,247.5 152,245 150,243 152.7,242.5" />
+                  </g>
+                </g>
+
+                <!-- 5. 3-TIER RUFFLED CAMI TOP WITH FRONT TIE KNOT -->
+                <g>
+                  <!-- Spaghetti Straps -->
+                  <path d="M 116 95 L 113 108" stroke="${topObj.dark}" stroke-width="3.2" stroke-linecap="round"/>
+                  <path d="M 142 93 L 146 106" stroke="${topObj.dark}" stroke-width="3.2" stroke-linecap="round"/>
+
+                  <!-- Bottom Ruffle Tier (3rd tier) -->
+                  <path d="M 100 132 Q 130 138 162 131 L 168 148 Q 148 156 130 151 Q 112 158 92 149 Z"
+                        fill="url(#topGrad-${uid})" stroke="${topObj.dark}" stroke-width="1.3" stroke-linejoin="round"/>
+                  <!-- Middle Ruffle Tier (2nd tier) -->
+                  <path d="M 104 118 Q 130 124 157 117 L 164 134 Q 132 142 98 134 Z"
+                        fill="url(#topGrad-${uid})" stroke="${topObj.dark}" stroke-width="1.3" stroke-linejoin="round"/>
+                  <!-- Top Ruffle Tier (1st tier) -->
+                  <path d="M 110 104 Q 130 109 150 103 L 159 120 Q 131 127 102 120 Z"
+                        fill="url(#topGrad-${uid})" stroke="${topObj.dark}" stroke-width="1.3" stroke-linejoin="round"/>
+
+                  <!-- Ruffle Vertical Gathers -->
+                  <path d="M 120 109 L 117 119 M 136 109 L 138 119 M 115 123 L 111 134 M 142 123 L 146 134 M 110 137 L 106 149 M 148 137 L 152 149"
+                        stroke="${topObj.dark}" stroke-width="1.2" opacity="0.45" stroke-linecap="round"/>
+
+                  <!-- Cute Front Tie Knot & Hanging Ribbons -->
+                  <g transform="translate(115, 151)">
+                    <!-- Left Ribbon Tail -->
+                    <path d="M -2 0 Q -12 8 -14 15 Q -7 16 -1 4 Z" fill="${topObj.light}" stroke="${topObj.dark}" stroke-width="1.2"/>
+                    <!-- Right Ribbon Tail -->
+                    <path d="M 2 0 Q 11 9 12 16 Q 5 16 1 4 Z" fill="${topObj.light}" stroke="${topObj.dark}" stroke-width="1.2"/>
+                    <!-- Center Knot -->
+                    <circle cx="0" cy="0" r="4.2" fill="${topObj.hex}" stroke="${topObj.dark}" stroke-width="1.3"/>
+                  </g>
+                </g>
+
+                <!-- 6. FRONT ARM (Bent gracefully with hand tucked by hip/bag) -->
+                <path d="M 148 103 Q 168 126 164 148 Q 161 158 152 163"
+                      fill="none" stroke="url(#skin-${uid})" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <!-- 7. WOVEN TAN CROSSBODY BAG WITH PINK STAR EMBLEM -->
+                <g>
+                  <!-- Crossbody Strap from Left Shoulder to Right Hip -->
+                  <path d="M 114 98 Q 132 135 160 166" fill="none" stroke="#D9C39E" stroke-width="4.5" stroke-linecap="round"/>
+                  <path d="M 114 98 Q 132 135 160 166" fill="none" stroke="#B69B72" stroke-width="1" stroke-dasharray="3 3"/>
+
+                  <!-- Rounded Woven Purse Body -->
+                  <g transform="translate(166, 174) rotate(-8)">
+                    <rect x="-15" y="-12" width="30" height="25" rx="11" fill="#D5BC94" stroke="#A68B63" stroke-width="1.4"/>
+                    <!-- Top Flap -->
+                    <path d="M -15 -5 C -15 -14, 15 -14, 15 -5 L 13 4 C 6 9, -6 9, -13 4 Z"
+                          fill="#E6D2B1" stroke="#B0956C" stroke-width="1.3"/>
+                    <!-- Cute Coral-Pink Star Emblem on Flap -->
+                    <polygon points="0,-3 1.6,0.2 5,0.7 2.5,3 3.1,6.3 0,4.7 -3.1,6.3 -2.5,3 -5,0.7 -1.6,0.2"
+                             fill="#EE7B8E" />
+                  </g>
+                </g>
+
+                <!-- 8. NECK & EXPRESSIVE STORYBOOK HEAD -->
+                <!-- Neck -->
+                <path d="M 123 84 L 122 99 Q 130 103 137 98 L 136 84 Z" fill="url(#skin-${uid})" />
+
+                <!-- Head Group (Slightly tilted upward/right like reference illustration) -->
+                <g transform="translate(131, 58) rotate(-8)">
+                  <!-- Back Hair Cap behind ears so hair wraps fully around head -->
+                  <path d="M -27 6 C -31 -18, -18 -33, 2 -33 C 20 -33, 30 -18, 27 4 C 24 12, -24 12, -27 6 Z"
+                        fill="url(#hairGrad-${uid})" />
+
+                  <!-- Left & Right Ears -->
+                  <circle cx="-26" cy="8" r="6.5" fill="#EEA978" />
+                  <circle cx="26" cy="5" r="6" fill="#F6C397" />
+
+                  <!-- Soft Rounded Child Face -->
+                  <path d="M -24 -12 C -26 12, -16 28, 2 28 C 19 28, 26 12, 24 -12 C 22 -28, -22 -28, -24 -12 Z"
+                        fill="url(#skin-${uid})" />
+
+                  <!-- Full Connected Hair Crown & Side-Parted Sweeping Bangs -->
+                  <path d="M -27 4 C -31 -18, -18 -34, 2 -34 C 20 -34, 30 -18, 27 2
+                           C 22 -8, 12 -16, 1 -18
+                           C -8 -14, -18 -6, -24 8
+                           C -26 7, -27 5, -27 4 Z"
+                        fill="url(#hairGrad-${uid})" />
+                  <!-- Right Sweeping Bangs & Wispy Frame -->
+                  <path d="M 1 -18 C 12 -16, 22 -9, 26 2 C 24 -5, 14 -12, 1 -15 Z"
+                        fill="url(#hairGrad-${uid})" />
+                  <!-- Soft Hairline Part & Strand Texture -->
+                  <path d="M 1 -18 C -10 -12, -20 0, -24 12" fill="none" stroke="${hairObj.shadow}" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M -6 -24 C -15 -18, -22 -8, -25 2" fill="none" stroke="${hairObj.shadow}" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+                  <!-- Wispy Curl Framing Right Cheek -->
+                  <path d="M 22 -14 C 30 -8, 30 2, 36 6" fill="none" stroke="${hairObj.shadow}" stroke-width="2" stroke-linecap="round"/>
+
+                  <!-- Soft Expressive Eyebrows -->
+                  <path d="M -15 -7 Q -9 -11 -4 -8" fill="none" stroke="${hairObj.shadow}" stroke-width="2.3" stroke-linecap="round" />
+                  <path d="M 6 -9 Q 12 -12 17 -8" fill="none" stroke="${hairObj.shadow}" stroke-width="2.3" stroke-linecap="round" />
+
+                  <!-- Big Expressive Eyes Looking Slightly Up-Right -->
+                  <g>
+                    <!-- Left Eye -->
+                    <ellipse cx="-9" cy="1" rx="6.2" ry="5.5" fill="#FFFDF9" />
+                    <circle cx="-7.5" cy="0.5" r="4.3" fill="${eyeObj.hex}" />
+                    <circle cx="-6.2" cy="-1.2" r="1.5" fill="#FFFFFF" />
+                    <path d="M -15 0 Q -9 -5.5 -3 0" fill="none" stroke="#2D1E17" stroke-width="1.6" stroke-linecap="round"/>
+
+                    <!-- Right Eye -->
+                    <ellipse cx="11" cy="0" rx="5.8" ry="5.3" fill="#FFFDF9" />
+                    <circle cx="12.5" cy="-0.5" r="4.1" fill="${eyeObj.hex}" />
+                    <circle cx="13.8" cy="-2" r="1.4" fill="#FFFFFF" />
+                    <path d="M 5 -1 Q 11 -6 17 -1" fill="none" stroke="#2D1E17" stroke-width="1.6" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Warm Rosy Watercolor Blush Cheeks -->
+                  <ellipse cx="-14" cy="10" rx="${cheekR * 0.78}" ry="${cheekR * 0.52}" fill="#E87A64" opacity="0.48" />
+                  <ellipse cx="16" cy="9" rx="${cheekR * 0.75}" ry="${cheekR * 0.5}" fill="#E87A64" opacity="0.48" />
+
+                  <!-- Cute Button Nose -->
+                  <path d="M 1 5 Q 4 7 2 9" fill="none" stroke="#D18356" stroke-width="1.8" stroke-linecap="round" />
+
+                  <!-- Sweet Gentle Smile -->
+                  <path d="M -4 14 Q 3 19 9 13" fill="none" stroke="#B85642" stroke-width="1.9" stroke-linecap="round" />
+                </g>
+
+              </g>
+            </g>
+          </svg>
+        `;
+      } else {
+        // =========================================================================
+        // BOY ILLUSTRATION (Matching boy.jpg: Tousled dark hair with neat bangs,
+        // raglan long-sleeve sweatshirt with cream torso & colored sleeves/collar,
+        // mustard-yellow backpack with black buckles, relaxed-fit trousers,
+        // hands tucked casually in pockets, and blue/yellow/cream sneakers)
+        // =========================================================================
+        return `
+          <svg viewBox="0 0 260 300" class="w-full h-full max-h-[285px] ${animClass}" style="overflow: visible;">
+            ${sharedDefs}
+            ${step4Aura}
+
+            <!-- Soft Ground Shadow -->
+            <ellipse cx="130" cy="286" rx="${62 * sx}" ry="9" fill="rgba(45, 55, 72, 0.14)" />
+
+            <g transform="translate(130, 165) scale(${sx}, ${sy}) translate(-130, -165)" filter="url(#charShadow-${uid})">
+              <g filter="url(#pencilGrain-${uid})">
+
+                <!-- 1. MUSTARD-YELLOW BACKPACK (Side body peeking behind left shoulder) -->
+                <g>
+                  <path d="M 86 98 C 66 104, 62 154, 74 176 C 80 182, 92 182, 98 176 L 98 98 Z"
+                        fill="#DDA233" stroke="#A67419" stroke-width="1.5" stroke-linejoin="round"/>
+                  <!-- Backpack Side Pocket Seam -->
+                  <path d="M 67 136 Q 78 138 88 134" fill="none" stroke="#9C6B14" stroke-width="1.6" stroke-linecap="round"/>
+                </g>
+
+                <!-- 2. BLUE, MUSTARD & CREAM SNEAKERS -->
+                <!-- Left Sneaker -->
+                <g>
+                  <!-- Main Cream/Blue Upper -->
+                  <path d="M 74 277 C 75 268, 92 260, 108 261 L 122 267 L 122 277 Z" fill="#F5EFE4" stroke="#9AA5B4" stroke-width="1.2"/>
+                  <!-- Blue Toe & Heel Panels -->
+                  <path d="M 74 277 C 75 271, 84 268, 92 269 L 95 277 Z" fill="#2A4D8E"/>
+                  <path d="M 108 261 L 122 267 L 122 277 L 107 277 Z" fill="#2A4D8E"/>
+                  <!-- Mustard Accent Stripe -->
+                  <polygon points="94,267 103,265 106,277 96,277" fill="#E3A634"/>
+                  <!-- Laces -->
+                  <line x1="96" y1="263" x2="103" y2="262" stroke="#F8F5EE" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="99" y1="266" x2="106" y2="265" stroke="#F8F5EE" stroke-width="2" stroke-linecap="round"/>
+                  <!-- Cream Rubber Sole -->
+                  <path d="M 72 277 L 124 277 L 123 283 C 106 285, 84 284, 72 282 Z" fill="#EDE4D3" stroke="#BEB39E" stroke-width="1.2"/>
+                </g>
+
+                <!-- Right Sneaker -->
+                <g>
+                  <path d="M 144 267 L 158 261 C 174 261, 190 269, 192 278 L 144 277 Z" fill="#F5EFE4" stroke="#9AA5B4" stroke-width="1.2"/>
+                  <!-- Blue Heel & Toe Panels -->
+                  <path d="M 144 267 L 158 261 L 159 277 L 144 277 Z" fill="#2A4D8E"/>
+                  <path d="M 174 269 C 182 268, 191 272, 192 278 L 171 278 Z" fill="#2A4D8E"/>
+                  <!-- Mustard Accent Stripe -->
+                  <polygon points="163,265 172,267 170,277 160,277" fill="#E3A634"/>
+                  <!-- Laces -->
+                  <line x1="162" y1="262" x2="169" y2="263" stroke="#F8F5EE" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="159" y1="265" x2="166" y2="266" stroke="#F8F5EE" stroke-width="2" stroke-linecap="round"/>
+                  <!-- Cream Rubber Sole -->
+                  <path d="M 143 277 L 194 278 L 193 283 C 180 285, 158 285, 143 282 Z" fill="#EDE4D3" stroke="#BEB39E" stroke-width="1.2"/>
+                </g>
+
+                <!-- 3. RELAXED-FIT TROUSERS (Recolorable!) -->
+                <g>
+                  <!-- Left Pant Leg -->
+                  <path d="M 96 172 L 87 264 Q 106 270 124 265 L 132 204 L 132 172 Z"
+                        fill="url(#pantsGrad-${uid})" stroke="${pantsObj.dark}" stroke-width="1.4" stroke-linejoin="round"/>
+                  <!-- Right Pant Leg -->
+                  <path d="M 131 172 L 131 204 L 140 265 Q 158 270 177 264 L 169 172 Z"
+                        fill="url(#pantsGrad-${uid})" stroke="${pantsObj.dark}" stroke-width="1.4" stroke-linejoin="round"/>
+
+                  <!-- Relaxed Fabric Folds & Pocket Slits -->
+                  <path d="M 96 184 Q 103 192 100 202" fill="none" stroke="${pantsObj.dark}" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M 169 184 Q 162 192 165 202" fill="none" stroke="${pantsObj.dark}" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M 108 210 Q 104 235 98 258" fill="none" stroke="${pantsObj.dark}" stroke-width="1.5" opacity="0.5" stroke-linecap="round"/>
+                  <path d="M 155 210 Q 160 235 166 258" fill="none" stroke="${pantsObj.dark}" stroke-width="1.5" opacity="0.5" stroke-linecap="round"/>
+                  <!-- Ankle Cuffs -->
+                  <path d="M 88 258 Q 106 263 123 259" fill="none" stroke="${pantsObj.dark}" stroke-width="1.8"/>
+                  <path d="M 141 259 Q 158 263 176 258" fill="none" stroke="${pantsObj.dark}" stroke-width="1.8"/>
+                </g>
+
+                <!-- 4. RAGLAN LONG-SLEEVE SWEATSHIRT (Colored Sleeves/Collar + Cream Body) -->
+                <g>
+                  <!-- Left Colored Sleeve (Bent casually with cuff at pocket) -->
+                  <path d="M 108 92 L 82 114 C 72 134, 76 164, 92 182 L 106 174 C 98 156, 100 132, 112 114 Z"
+                        fill="url(#topGrad-${uid})" stroke="${topObj.dark}" stroke-width="1.4" stroke-linejoin="round"/>
+                  <!-- Left Ribbed Cuff -->
+                  <path d="M 89 175 L 104 167 L 108 175 L 93 183 Z" fill="${topObj.dark}" />
+
+                  <!-- Right Colored Sleeve (Bent casually with cuff at pocket) -->
+                  <path d="M 152 92 L 178 114 C 188 134, 184 164, 168 182 L 154 174 C 162 156, 160 132, 148 114 Z"
+                        fill="url(#topGrad-${uid})" stroke="${topObj.dark}" stroke-width="1.4" stroke-linejoin="round"/>
+                  <!-- Right Ribbed Cuff -->
+                  <path d="M 171 175 L 156 167 L 152 175 L 167 183 Z" fill="${topObj.dark}" />
+
+                  <!-- Hands Tucked Inside Pockets -->
+                  <path d="M 94 181 Q 96 188 101 186 L 105 177 Z" fill="url(#skin-${uid})" />
+                  <path d="M 166 181 Q 164 188 159 186 L 155 177 Z" fill="url(#skin-${uid})" />
+
+                  <!-- Creamy Off-White Raglan Torso -->
+                  <path d="M 112 94 Q 130 102 148 94 L 162 172 Q 130 180 98 172 Z"
+                        fill="#F6F1E5" stroke="#D5CCB8" stroke-width="1.3" stroke-linejoin="round"/>
+                  <!-- Subtle Sweatshirt Drape Folds -->
+                  <path d="M 106 154 Q 128 161 154 152" fill="none" stroke="#DDD4C0" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M 110 164 Q 130 170 150 163" fill="none" stroke="#DDD4C0" stroke-width="1.6" stroke-linecap="round"/>
+
+                  <!-- Colored Ribbed Waistband Hem -->
+                  <path d="M 98 170 Q 130 178 162 170 L 163 177 Q 130 185 97 177 Z"
+                        fill="url(#topGrad-${uid})" />
+
+                  <!-- Colored Ribbed Crew-Neck Collar -->
+                  <path d="M 111 91 Q 130 102 149 91 L 146 99 Q 130 109 114 99 Z"
+                        fill="url(#topGrad-${uid})" stroke="${topObj.dark}" stroke-width="1.2"/>
+                </g>
+
+                <!-- 5. MUSTARD-YELLOW BACKPACK SHOULDER STRAPS & BUCKLES -->
+                <g>
+                  <!-- Left Shoulder Strap -->
+                  <path d="M 106 93 C 96 106, 94 128, 96 146 L 106 146 C 104 128, 106 108, 114 95 Z"
+                        fill="#E5AA38" stroke="#A67419" stroke-width="1.2"/>
+                  <!-- Left Black Buckle & Lower Webbing -->
+                  <rect x="95" y="128" width="12" height="7" rx="1.5" fill="#262930" />
+                  <rect x="97" y="135" width="8" height="11" fill="#262930" />
+
+                  <!-- Right Shoulder Strap -->
+                  <path d="M 154 93 C 164 106, 166 128, 164 146 L 154 146 C 156 128, 154 108, 146 95 Z"
+                        fill="#E5AA38" stroke="#A67419" stroke-width="1.2"/>
+                  <!-- Right Black Buckle & Lower Webbing -->
+                  <rect x="153" y="128" width="12" height="7" rx="1.5" fill="#262930" />
+                  <rect x="155" y="135" width="8" height="11" fill="#262930" />
+                </g>
+
+                <!-- 6. NECK & FRIENDLY STORYBOOK HEAD -->
+                <!-- Neck -->
+                <path d="M 121 80 L 120 95 Q 130 100 140 95 L 139 80 Z" fill="url(#skin-${uid})" />
+
+                <!-- Head Group -->
+                <g transform="translate(130, 52)">
+                  <!-- Cute Rounded Ears -->
+                  <circle cx="-28" cy="8" r="7.5" fill="#F2B98A" />
+                  <circle cx="-27" cy="8" r="4" fill="#E09A6B" opacity="0.6" />
+                  <circle cx="28" cy="8" r="7.5" fill="#F2B98A" />
+                  <circle cx="27" cy="8" r="4" fill="#E09A6B" opacity="0.6" />
+
+                  <!-- Boy's Soft Rounded Face -->
+                  <path d="M -27 -10 C -28 15, -17 31, 0 31 C 17 31, 28 15, 27 -10 C 25 -32, -25 -32, -27 -10 Z"
+                        fill="url(#skin-${uid})" />
+
+                  <!-- Tousled Short Hair with Layered Bangs -->
+                  <path d="M -30 4 C -36 -18, -22 -38, -2 -38 C 6 -42, 16 -38, 24 -32 C 34 -24, 35 -8, 30 4
+                           L 25 -8 L 20 -2 L 14 -14 L 6 -2 L 0 -16 L -8 -2 L -15 -12 L -22 -1 Z"
+                        fill="url(#hairGrad-${uid})" />
+
+                  <!-- Expressive Thick Boy Eyebrows -->
+                  <path d="M -18 -6 Q -11 -10 -5 -7" fill="none" stroke="${hairObj.shadow}" stroke-width="3" stroke-linecap="round" />
+                  <path d="M 5 -7 Q 11 -10 18 -6" fill="none" stroke="${hairObj.shadow}" stroke-width="3" stroke-linecap="round" />
+
+                  <!-- Big Warm Eyes -->
+                  <g>
+                    <!-- Left Eye -->
+                    <ellipse cx="-11" cy="2" rx="6" ry="5.5" fill="#FFFDF9" />
+                    <circle cx="-10" cy="2" r="4.3" fill="${eyeObj.hex}" />
+                    <circle cx="-8.5" cy="0.3" r="1.5" fill="#FFFFFF" />
+                    <path d="M -17 1 Q -11 -4.5 -5 1" fill="none" stroke="#221A15" stroke-width="1.6" stroke-linecap="round"/>
+
+                    <!-- Right Eye -->
+                    <ellipse cx="11" cy="2" rx="6" ry="5.5" fill="#FFFDF9" />
+                    <circle cx="10" cy="2" r="4.3" fill="${eyeObj.hex}" />
+                    <circle cx="11.5" cy="0.3" r="1.5" fill="#FFFFFF" />
+                    <path d="M 5 1 Q 11 -4.5 17 1" fill="none" stroke="#221A15" stroke-width="1.6" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Warm Rosy Watercolor Blush Cheeks -->
+                  <ellipse cx="-16" cy="11" rx="${cheekR * 0.85}" ry="${cheekR * 0.56}" fill="#E87A64" opacity="0.48" />
+                  <ellipse cx="16" cy="11" rx="${cheekR * 0.85}" ry="${cheekR * 0.56}" fill="#E87A64" opacity="0.48" />
+
+                  <!-- Cute Little Nose -->
+                  <path d="M -1.5 7 Q 0 9 2 7.5" fill="none" stroke="#D18356" stroke-width="1.8" stroke-linecap="round" />
+
+                  <!-- Confident Friendly Smile -->
+                  <path d="M -6 15 Q 0 20 7 14.5" fill="none" stroke="#B85642" stroke-width="2" stroke-linecap="round" />
+                </g>
+
+              </g>
+            </g>
+          </svg>
+        `;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * RENDER EACH STEP FOR A PLAYER
+     * ============================================================================
+     */
+    function renderPlayerPane(pid) {
+      const p = players[pid];
+      const pane = document.getElementById(`player-${pid}-pane`);
+      const accent = pid === 1 ? 'orange' : 'sky';
+
+      const totalKcal = getTotalConsumedCalories(p);
+      const pct = Math.min(140, Math.round((totalKcal / p.targetCalories) * 100));
+
+      // Top Header + 4-Step Progress Bar
+      let html = `
+        <div class="flex items-center justify-between gap-2 mb-2 bg-white/90 backdrop-blur-sm px-3 py-2 rounded-3xl shadow-sm border-3 ${pid === 1 ? 'border-rose-300' : 'border-emerald-300'}">
+          <div class="flex items-center gap-2">
+            <span class="w-9 h-9 rounded-2xl flex items-center justify-center font-black text-white text-sm ${
+              pid === 1
+                ? 'bg-gradient-to-br from-rose-400 via-pink-500 to-amber-400'
+                : 'bg-gradient-to-br from-emerald-400 via-teal-500 to-sky-500'
+            } shadow-md border-2 border-white">
+              ${pid === 1 ? '🍓P1' : '🥑P2'}
+            </span>
+            <div>
+              <h2 class="font-black text-sm md:text-base leading-tight text-slate-800 flex items-center gap-1">
+                <span>${p.name}</span>
+                <span class="text-xs">${pid === 1 ? '✨' : '🌈'}</span>
+              </h2>
+              <p class="text-[11px] font-extrabold text-slate-500">目標熱量 Target: <span class="text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-lg border border-emerald-200">${p.targetCalories} kcal</span></p>
+            </div>
+          </div>
+
+          <!-- Step Navigation Pills -->
+          <div class="flex items-center gap-1.5">
+            ${[1, 2, 3, 4].map(s => `
+              <button onclick="setPlayerStep(${pid}, ${s})"
+                class="step-pill w-8 h-8 rounded-2xl text-xs font-black border-2 flex items-center justify-center ${
+                  p.step === s
+                    ? (pid === 1
+                        ? 'active bg-gradient-to-r from-rose-500 to-amber-500 text-white border-white shadow-md'
+                        : 'active bg-gradient-to-r from-emerald-500 to-sky-500 text-white border-white shadow-md')
+                    : 'bg-white text-slate-600 border-slate-200 hover:bg-amber-50'
+                }">
+                ${s}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      // STEP 1: AVATAR CUSTOMIZATION
+      if (p.step === 1) {
+        const topOptions = p.gender === 'girl' ? GIRL_TOPS : BOY_TOPS;
+        const pantsOptions = p.gender === 'girl' ? GIRL_PANTS : BOY_PANTS;
+        const hasUploaded = Boolean(p.customImage[p.gender]);
+
+        html += `
+          <div class="flex-1 flex flex-col justify-between gap-2.5">
+            <!-- Step Title & Gender Toggle -->
+            <div class="cute-card p-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span class="font-black text-sm text-slate-700 flex items-center gap-1.5">
+                <span class="text-base">🎨</span> Step 1: 選擇角色與穿搭
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="setGender(${pid}, 'girl')"
+                  class="btn-3d px-3 py-1.5 rounded-2xl text-xs font-black flex items-center gap-1 border-2 ${
+                    p.gender === 'girl' ? 'bg-gradient-to-r from-pink-400 to-rose-500 text-white border-white' : 'bg-pink-50 text-pink-700 border-pink-200'
+                  }">
+                  👧 女生 Girl
+                </button>
+                <button onclick="setGender(${pid}, 'boy')"
+                  class="btn-3d px-3 py-1.5 rounded-2xl text-xs font-black flex items-center gap-1 border-2 ${
+                    p.gender === 'boy' ? 'bg-gradient-to-r from-sky-400 to-indigo-500 text-white border-white' : 'bg-sky-50 text-sky-700 border-sky-200'
+                  }">
+                  👦 男生 Boy
+                </button>
+              </div>
+            </div>
+
+            <!-- 70% Block Avatar Display Area -->
+            <div class="avatar-stage-70">
+              ${renderAvatarVisual(p)}
+
+              <!-- Upload girl.png / boy.png & Toggle Mode Controls -->
+              <div class="absolute top-2 right-2 flex flex-col gap-1 items-end">
+                <label class="cursor-pointer bg-amber-50 hover:bg-amber-100 text-amber-900 border-2 border-amber-300 px-2.5 py-1 rounded-2xl text-[11px] font-black shadow-sm flex items-center gap-1">
+                  <span>📁 上傳 ${p.gender}.png</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, ${pid})" />
+                </label>
+                ${hasUploaded ? `
+                  <button onclick="toggleAvatarMode(${pid})"
+                    class="bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white px-2.5 py-1 rounded-2xl text-[10px] font-black shadow border border-white">
+                    ${p.useUploadedImg ? '🎨 切換互動換裝角色' : '🖼️ 顯示上傳圖片'}
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Customization Controls (Hair, Eyes, Top, Pants) -->
+            <div class="cute-card p-3 space-y-2.5">
+              <!-- Row 1: Hair & Eye Colors -->
+              <div class="grid grid-cols-2 gap-2">
+                <div class="bg-gradient-to-br from-amber-50 to-orange-50 p-2 rounded-2xl border-2 border-amber-200">
+                  <div class="text-[11px] font-black text-amber-900 mb-1.5">💇 髮色 Hair Color</div>
+                  <div class="flex items-center gap-2.5">
+                    ${HAIR_COLORS.map(h => `
+                      <button onclick="updateAvatarProp(${pid}, 'hairColor', '${h.id}')" title="${h.label}"
+                        class="swatch-btn ${p.hairColor === h.id ? 'selected' : ''}"
+                        style="background-color: ${h.hex};"></button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-pink-50 to-rose-50 p-2 rounded-2xl border-2 border-pink-200">
+                  <div class="text-[11px] font-black text-pink-900 mb-1.5">👀 瞳孔 Eye Color</div>
+                  <div class="flex items-center gap-2.5">
+                    ${EYE_COLORS.map(e => `
+                      <button onclick="updateAvatarProp(${pid}, 'eyeColor', '${e.id}')" title="${e.label}"
+                        class="swatch-btn ${p.eyeColor === e.id ? 'selected' : ''}"
+                        style="background-color: ${e.hex};"></button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Row 2: Outfit Top & Pants (Gender Specific 3 Options Each) -->
+              <div class="grid grid-cols-2 gap-2">
+                <div class="bg-gradient-to-br from-emerald-50 to-teal-50 p-2 rounded-2xl border-2 border-emerald-200">
+                  <div class="text-[11px] font-black text-emerald-900 mb-1.5">👕 上衣 Top (3選1)</div>
+                  <div class="flex items-center gap-2">
+                    ${topOptions.map(t => `
+                      <button onclick="updateAvatarProp(${pid}, 'topColor', '${t.id}')" title="${t.label}"
+                        class="swatch-btn ${p.topColor === t.id ? 'selected' : ''}"
+                        style="background-color: ${t.hex};"></button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-sky-50 to-indigo-50 p-2 rounded-2xl border-2 border-sky-200">
+                  <div class="text-[11px] font-black text-sky-900 mb-1.5">👖 褲子 Pants (3選1)</div>
+                  <div class="flex items-center gap-2">
+                    ${pantsOptions.map(pt => `
+                      <button onclick="updateAvatarProp(${pid}, 'pantsColor', '${pt.id}')" title="${pt.label}"
+                        class="swatch-btn ${p.pantsColor === pt.id ? 'selected' : ''}"
+                        style="background-color: ${pt.hex};"></button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Next Step Button -->
+            <button onclick="setPlayerStep(${pid}, 2)"
+              class="btn-3d w-full py-3 rounded-2xl font-black text-white text-base tracking-wide border-2 border-white ${
+                pid === 1 ? 'bg-gradient-to-r from-rose-500 via-orange-400 to-amber-400' : 'bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-500'
+              }">
+              下一步：輸入身高體重計算熱量 🚀
+            </button>
+          </div>
+        `;
+      }
+
+      // STEP 2: AGE, HEIGHT, WEIGHT & METABOLAB CALORIE CALCULATOR
+      else if (p.step === 2) {
+        html += `
+          <div class="flex-1 flex flex-col justify-between gap-3">
+            <div class="cute-card p-3.5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-black text-base text-slate-800 flex items-center gap-1.5">
+                  <span>📏</span> Step 2: 身體密碼與每日熱量
+                </h3>
+                <button onclick="openRefModal()"
+                  class="text-xs font-black bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-2.5 py-1 rounded-2xl border-2 border-emerald-300 flex items-center gap-1 shadow-sm">
+                  <span>🔗</span> Metabolab 參考
+                </button>
+              </div>
+
+              <!-- Age Input -->
+              <div class="bg-gradient-to-r from-indigo-50 to-purple-50 p-3 rounded-2xl border-2 border-indigo-200">
+                <div class="flex justify-between items-center mb-1.5">
+                  <label class="font-black text-sm text-indigo-900">🎂 年齡 (Age)</label>
+                  <span class="font-black text-lg text-indigo-600 bg-white px-2.5 py-0.5 rounded-xl border border-indigo-200">${p.age} 歲</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="adjustMetric(${pid}, 'age', -1, 8, 15)" class="btn-3d w-10 h-10 rounded-2xl bg-white border-2 border-indigo-200 font-black text-lg text-indigo-600">-</button>
+                  <input type="range" min="8" max="15" value="${p.age}" oninput="setMetric(${pid}, 'age', this.value)"
+                    class="flex-1 accent-indigo-500 h-3 rounded-lg cursor-pointer" />
+                  <button onclick="adjustMetric(${pid}, 'age', 1, 8, 15)" class="btn-3d w-10 h-10 rounded-2xl bg-white border-2 border-indigo-200 font-black text-lg text-indigo-600">+</button>
+                </div>
+              </div>
+
+              <!-- Height Input -->
+              <div class="bg-gradient-to-r from-emerald-50 to-teal-50 p-3 rounded-2xl border-2 border-emerald-200">
+                <div class="flex justify-between items-center mb-1.5">
+                  <label class="font-black text-sm text-emerald-900">📏 身高 (Height)</label>
+                  <span class="font-black text-lg text-emerald-600 bg-white px-2.5 py-0.5 rounded-xl border border-emerald-200">${p.height} cm</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="adjustMetric(${pid}, 'height', -1, 110, 185)" class="btn-3d w-10 h-10 rounded-2xl bg-white border-2 border-emerald-200 font-black text-lg text-emerald-600">-</button>
+                  <input type="range" min="110" max="185" value="${p.height}" oninput="setMetric(${pid}, 'height', this.value)"
+                    class="flex-1 accent-emerald-500 h-3 rounded-lg cursor-pointer" />
+                  <button onclick="adjustMetric(${pid}, 'height', 1, 110, 185)" class="btn-3d w-10 h-10 rounded-2xl bg-white border-2 border-emerald-200 font-black text-lg text-emerald-600">+</button>
+                </div>
+              </div>
+
+              <!-- Weight Input -->
+              <div class="bg-gradient-to-r from-amber-50 to-orange-50 p-3 rounded-2xl border-2 border-amber-200">
+                <div class="flex justify-between items-center mb-1.5">
+                  <label class="font-black text-sm text-amber-900">⚖️ 體重 (Weight)</label>
+                  <span class="font-black text-lg text-amber-600 bg-white px-2.5 py-0.5 rounded-xl border border-amber-200">${p.weight} kg</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="adjustMetric(${pid}, 'weight', -1, 20, 90)" class="btn-3d w-10 h-10 rounded-2xl bg-white border-2 border-amber-200 font-black text-lg text-amber-600">-</button>
+                  <input type="range" min="20" max="90" value="${p.weight}" oninput="setMetric(${pid}, 'weight', this.value)"
+                    class="flex-1 accent-amber-500 h-3 rounded-lg cursor-pointer" />
+                  <button onclick="adjustMetric(${pid}, 'weight', 1, 20, 90)" class="btn-3d w-10 h-10 rounded-2xl bg-white border-2 border-amber-200 font-black text-lg text-amber-600">+</button>
+                </div>
+              </div>
+
+              <!-- Activity Level -->
+              <div class="bg-pink-50/80 p-2.5 rounded-2xl border-2 border-pink-200">
+                <div class="text-xs font-black text-pink-900 mb-1.5">🏃 每日活動量 Activity Level</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  ${[
+                    { id: 'light', label: '🌱 輕度 Light' },
+                    { id: 'moderate', label: '⚽ 適中 Moderate' },
+                    { id: 'active', label: '🔥 活潑 Active' }
+                  ].map(act => `
+                    <button onclick="setMetric(${pid}, 'activity', '${act.id}')"
+                      class="py-2 px-1 rounded-2xl text-xs font-black border-2 transition ${
+                        p.activity === act.id
+                          ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white border-white shadow'
+                          : 'bg-white text-slate-600 border-pink-200'
+                      }">
+                      ${act.label}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Calculated Result Box -->
+              <div class="bg-gradient-to-r from-emerald-400 via-teal-500 to-cyan-500 text-white p-3.5 rounded-2xl shadow-md border-2 border-white flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-extrabold opacity-95">建議每日總熱量 Recommended Daily Calories</div>
+                  <div class="text-2xl md:text-3xl font-black tracking-tight drop-shadow-sm">${p.targetCalories} <span class="text-sm font-bold">kcal / 天</span></div>
+                  <div class="text-[11px] opacity-95 mt-0.5 font-bold">
+                    11-12歲標準參考：男生約 2,050 kcal ｜ 女生約 1,800 kcal
+                  </div>
+                </div>
+                <div class="text-4xl anim-float">🎯</div>
+              </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex gap-2">
+              <button type="button" onclick="setPlayerStep(${pid}, 1)" class="btn-3d px-4 py-3 rounded-2xl bg-white text-slate-700 font-black text-sm border-2 border-slate-200 cursor-pointer">
+                ⬅️ 返回
+              </button>
+              <button type="button" onclick="setPlayerStep(${pid}, 3)"
+                class="btn-3d flex-1 py-3 rounded-2xl font-black text-white text-base border-2 border-white cursor-pointer ${
+                  pid === 1 ? 'bg-gradient-to-r from-rose-500 via-orange-400 to-amber-400' : 'bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-500'
+                }">
+                下一步：搭配健康三餐 🍱
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // STEP 3: THREE MEALS & 5 HEALTHY FOOD CATEGORIES (5 OPTIONS EACH)
+      else if (p.step === 3) {
+        const activeCatObj = FOOD_CATEGORIES.find(c => c.id === p.activeCategory) || FOOD_CATEGORIES[0];
+        const currentMealItems = p.meals[p.activeMeal] || [];
+        const progressColor = pct < 85
+          ? 'bg-gradient-to-r from-sky-400 to-blue-500'
+          : (pct <= 115
+              ? 'bg-gradient-to-r from-emerald-400 via-green-400 to-teal-500'
+              : 'bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500');
+
+        html += `
+          <div class="flex-1 flex flex-col justify-between gap-2">
+            <!-- Calorie Progress Header -->
+            <div class="cute-card p-2.5">
+              <div class="flex justify-between items-center text-xs font-black mb-1">
+                <span class="flex items-center gap-1">🍱 Step 3: 選擇三餐與五大類健康食物</span>
+                <span class="${pct > 115 ? 'text-rose-600' : 'text-emerald-600'} bg-white px-2 py-0.5 rounded-xl border border-slate-200">
+                  已選 ${totalKcal} / ${p.targetCalories} kcal (${pct}%)
+                </span>
+              </div>
+              <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200 p-0.5">
+                <div class="h-full ${progressColor} transition-all duration-300 rounded-full" style="width: ${Math.min(100, pct)}%"></div>
+              </div>
+            </div>
+
+            <!-- 3 Meal Tabs (Breakfast, Lunch, Dinner) -->
+            <div class="grid grid-cols-3 gap-1.5">
+              ${MEAL_TYPES.map(m => {
+                const mKcal = getMealCalories(p, m.id);
+                const isActive = p.activeMeal === m.id;
+                return `
+                  <button onclick="setActiveMeal(${pid}, '${m.id}')"
+                    class="btn-3d py-2 px-2 rounded-2xl border-2 text-center transition ${
+                      isActive
+                        ? 'bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white border-white'
+                        : 'bg-white/95 text-slate-700 border-purple-200 hover:bg-purple-50'
+                    }">
+                    <div class="text-xs font-black">${m.icon} ${m.name.split(' ')[0]}</div>
+                    <div class="text-[11px] font-extrabold ${isActive ? 'text-amber-200' : 'text-slate-500'}">${mKcal} kcal</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- 5 Healthy Food Category Icons -->
+            <div class="grid grid-cols-5 gap-1.5">
+              ${FOOD_CATEGORIES.map(cat => {
+                const isSelected = p.activeCategory === cat.id;
+                return `
+                  <button onclick="setActiveCategory(${pid}, '${cat.id}')"
+                    class="btn-3d p-1.5 rounded-2xl border-2 flex flex-col items-center justify-center text-center transition ${
+                      isSelected ? cat.activeBg + ' scale-105' : cat.bg
+                    }">
+                    <span class="text-xl md:text-2xl leading-none mb-0.5">${cat.icon}</span>
+                    <span class="text-[10px] font-black leading-tight">${cat.name}</span>
+                    <span class="text-[9px] font-bold opacity-85">${cat.en}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- 5 Food Options for Active Category -->
+            <div class="cute-card p-2.5">
+              <div class="text-[11px] font-black text-slate-600 mb-1.5 flex justify-between">
+                <span>點擊加入「${MEAL_TYPES.find(m => m.id === p.activeMeal).name}」餐盤：</span>
+                <span class="text-pink-600">${activeCatObj.icon} ${activeCatObj.name} (5選多)</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5">
+                ${activeCatObj.items.map(item => `
+                  <button onclick="addFoodItem(${pid}, '${activeCatObj.id}', '${item.id}')"
+                    class="btn-3d bg-gradient-to-b from-white to-amber-50/70 hover:to-pink-50 active:bg-amber-100 border-2 border-amber-200 rounded-2xl p-1.5 flex flex-col items-center text-center">
+                    <span class="text-2xl mb-0.5 drop-shadow-sm">${item.emoji}</span>
+                    <span class="text-[11px] font-black text-slate-800 leading-tight">${item.name}</span>
+                    <span class="text-[10px] font-extrabold text-emerald-600 bg-emerald-50 px-1.5 rounded-full mt-0.5">${item.kcal} kcal</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Active Meal Plate (Selected Items with Tap-to-Remove) -->
+            <div class="bg-white/95 rounded-2xl p-2.5 border-3 border-dashed ${pid === 1 ? 'border-pink-300' : 'border-emerald-300'} min-h-[74px] flex flex-col justify-center shadow-inner">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-[11px] font-black text-slate-700">
+                  🍽️ 目前${MEAL_TYPES.find(m => m.id === p.activeMeal).name.split(' ')[0]}餐盤 (${currentMealItems.length} 樣食物)
+                </span>
+                ${currentMealItems.length > 0 ? `
+                  <button onclick="clearCurrentMeal(${pid})" class="text-[10px] font-black text-rose-500 bg-rose-50 px-2 py-0.5 rounded-full hover:bg-rose-100">清空本餐</button>
+                ` : ''}
+              </div>
+              ${currentMealItems.length === 0 ? `
+                <div class="text-center text-xs text-slate-400 font-extrabold py-1">還沒有食物喔！點擊上方可愛食物加入餐盤 👆✨</div>
+              ` : `
+                <div class="flex flex-wrap gap-1.5 max-h-[72px] overflow-y-auto custom-scroll">
+                  ${currentMealItems.map((item, idx) => `
+                    <button onclick="removeFoodItem(${pid}, ${idx})"
+                      class="bg-gradient-to-r from-amber-100 to-pink-100 hover:from-rose-100 hover:to-rose-200 text-slate-800 border-2 border-amber-300 px-2 py-0.5 rounded-full text-[11px] font-black flex items-center gap-1 transition shadow-sm"
+                      title="點擊移除">
+                      <span>${item.emoji}</span>
+                      <span>${item.name}</span>
+                      <span class="text-emerald-700">(${item.kcal})</span>
+                      <span class="text-rose-500 font-black ml-0.5">×</span>
+                    </button>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex gap-2">
+              <button type="button" onclick="setPlayerStep(${pid}, 2)" class="btn-3d px-4 py-2.5 rounded-2xl bg-white text-slate-700 font-black text-sm border-2 border-slate-200 cursor-pointer">
+                ⬅️ 返回
+              </button>
+              <button type="button" onclick="setPlayerStep(${pid}, 4)"
+                class="btn-3d flex-1 py-2.5 rounded-2xl font-black text-white text-base border-2 border-white cursor-pointer bg-gradient-to-r from-emerald-400 via-teal-500 to-cyan-500">
+                ✨ 查看總熱量與角色變化！
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // STEP 4: TOTAL CALORIES, BODY TRANSFORMATION & BILINGUAL SPEECH BUBBLE
+      else if (p.step === 4) {
+        const status = getBodyStatus(p);
+        const bKcal = getMealCalories(p, 'breakfast');
+        const lKcal = getMealCalories(p, 'lunch');
+        const dKcal = getMealCalories(p, 'dinner');
+
+        html += `
+          <div class="flex-1 flex flex-col justify-between gap-2.5">
+            <!-- Step 4 Header & Status Badge -->
+            <div class="cute-card p-2.5 flex items-center justify-between gap-2">
+              <span class="font-black text-sm text-slate-800 flex items-center gap-1.5">
+                <span>${status.emoji}</span> Step 4: 健康體態結果
+              </span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-black border-2 ${status.badgeColor}">
+                ${status.title}
+              </span>
+            </div>
+
+            <!-- Transformed Cute Avatar Stage (70% Width) with Bilingual Speech Bubble -->
+            <div class="avatar-stage-70">
+              <div class="w-full h-full flex items-center justify-between px-2 gap-1.5">
+                <!-- Left: Transformed Avatar -->
+                <div class="w-[52%] h-full flex items-center justify-center">
+                  ${renderAvatarVisual(p, status)}
+                </div>
+
+                <!-- Right: Cute Bilingual Speech Bubble -->
+                <div class="w-[48%] pr-1 flex items-center">
+                  <div class="speech-bubble anim-bubble border-3 ${status.bubbleBorder} p-2.5 text-left">
+                    <div class="flex items-center gap-1 text-[11px] font-black text-pink-600 mb-1">
+                      <span>💬</span>
+                      <span>角色小叮嚀 Tip</span>
+                    </div>
+                    <p class="text-[11px] md:text-xs font-black text-slate-800 leading-snug mb-1.5">
+                      ${status.speechZh}
+                    </p>
+                    <p class="text-[10px] md:text-[11px] font-bold text-slate-600 leading-snug border-t border-slate-100 pt-1">
+                      ${status.speechEn}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Calorie Summary Card -->
+            <div class="cute-card p-3 space-y-2">
+              <div class="flex justify-around items-center text-center border-b-2 border-dashed border-slate-200 pb-2">
+                <div class="bg-indigo-50 px-3 py-1 rounded-2xl border border-indigo-200">
+                  <div class="text-[11px] font-black text-indigo-500">三餐總攝取 Total</div>
+                  <div class="text-2xl font-black text-indigo-600">${totalKcal} <span class="text-xs">kcal</span></div>
+                </div>
+                <div class="text-xl font-black text-pink-400">VS</div>
+                <div class="bg-emerald-50 px-3 py-1 rounded-2xl border border-emerald-200">
+                  <div class="text-[11px] font-black text-emerald-600">建議熱量 Target</div>
+                  <div class="text-2xl font-black text-emerald-600">${p.targetCalories} <span class="text-xs">kcal</span></div>
+                </div>
+              </div>
+
+              <!-- Meal Breakdown Mini Pills -->
+              <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-black">
+                <div class="bg-amber-100/80 text-amber-900 py-1.5 px-2 rounded-2xl border-2 border-amber-200">🌅 早餐: ${bKcal} kcal</div>
+                <div class="bg-orange-100/80 text-orange-900 py-1.5 px-2 rounded-2xl border-2 border-orange-200">☀️ 午餐: ${lKcal} kcal</div>
+                <div class="bg-purple-100/80 text-purple-900 py-1.5 px-2 rounded-2xl border-2 border-purple-200">🌙 晚餐: ${dKcal} kcal</div>
+              </div>
+
+              <!-- Kid-Friendly Nutrition Advice -->
+              <p class="text-xs font-extrabold text-slate-700 bg-gradient-to-r from-amber-50 to-pink-50 p-2.5 rounded-2xl border-2 border-amber-200 leading-relaxed">
+                💡 ${status.advice}
+              </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-2">
+              <button onclick="setPlayerStep(${pid}, 3)" class="btn-3d flex-1 py-2.5 rounded-2xl bg-white text-slate-700 font-black text-xs md:text-sm border-2 border-slate-200">
+                🍽️ 調整三餐食物
+              </button>
+              <button onclick="resetPlayer(${pid})"
+                class="btn-3d flex-1 py-2.5 rounded-2xl font-black text-white text-xs md:text-sm border-2 border-white ${
+                  pid === 1 ? 'bg-gradient-to-r from-rose-500 to-amber-500' : 'bg-gradient-to-r from-emerald-500 to-sky-500'
+                }">
+                🔄 重新開始 Play Again
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      pane.innerHTML = html;
+    }
+
+    function renderAll() {
+      renderPlayerPane(1);
+      renderPlayerPane(2);
+
+      // Paint live recolored canvas for any player displaying uploaded girl.png / boy.png
+      [1, 2].forEach(pid => {
+        const p = players[pid];
+        const src = p.customImage[p.gender];
+        if (src && p.useUploadedImg) {
+          const bodyStatus = p.step === 4 ? getBodyStatus(p) : null;
+          loadAndAnalyzeImage(src, p.gender, (img, analysis) => {
+            renderRecoloredCanvas(pid, p, img, analysis, bodyStatus);
+          });
+        }
+      });
+
+      // Show celebration banner if both players reach Step 4
+      const banner = document.getElementById('both-complete-banner');
+      if (players[1].step === 4 && players[2].step === 4) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * EVENT HANDLERS & INTERACTIONS
+     * ============================================================================
+     */
+    function setPlayerStep(pid, step) {
+      const p = players[pid];
+      if (!p) return;
+      if (step === 3) {
+        p.targetCalories = calculateRecommendedCalories(p);
+        if (!p.activeMeal) p.activeMeal = 'breakfast';
+        if (!p.activeCategory) p.activeCategory = 'grain';
+      }
+      p.step = step;
+      renderAll();
+      const pane = document.getElementById(`player-${pid}-pane`);
+      if (pane) pane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function setGender(pid, gender) {
+      const p = players[pid];
+      p.gender = gender;
+      // Reset default outfit colors matching the reference storybook illustrations
+      if (gender === 'girl') {
+        p.topColor = 'blue';
+        p.pantsColor = 'pink';
+      } else {
+        p.topColor = 'blue';
+        p.pantsColor = 'darkblue';
+      }
+      if (p.customImage[gender]) {
+        p.useUploadedImg = true;
+      }
+      p.targetCalories = calculateRecommendedCalories(p);
+      renderAll();
+    }
+
+    function updateAvatarProp(pid, prop, val) {
+      players[pid][prop] = val;
+      // Switch to interactive vector avatar if user wants to see color change directly
+      renderAll();
+    }
+
+    function handleImageUpload(event, pid) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const p = players[pid];
+        const dataUrl = e.target.result;
+        loadAndAnalyzeImage(dataUrl, p.gender, () => {
+          p.customImage[p.gender] = dataUrl;
+          p.useUploadedImg = true;
+          renderAll();
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function toggleAvatarMode(pid) {
+      players[pid].useUploadedImg = !players[pid].useUploadedImg;
+      renderAll();
+    }
+
+    function setMetric(pid, key, val) {
+      const p = players[pid];
+      p[key] = key === 'activity' ? val : Number(val);
+      p.targetCalories = calculateRecommendedCalories(p);
+      renderAll();
+    }
+
+    function adjustMetric(pid, key, delta, min, max) {
+      const p = players[pid];
+      const next = Math.min(max, Math.max(min, Number(p[key]) + delta));
+      p[key] = next;
+      p.targetCalories = calculateRecommendedCalories(p);
+      renderAll();
+    }
+
+    function setActiveMeal(pid, mealKey) {
+      players[pid].activeMeal = mealKey;
+      renderAll();
+    }
+
+    function setActiveCategory(pid, catId) {
+      players[pid].activeCategory = catId;
+      renderAll();
+    }
+
+    function addFoodItem(pid, catId, itemId) {
+      const p = players[pid];
+      const cat = FOOD_CATEGORIES.find(c => c.id === catId);
+      if (!cat) return;
+      const item = cat.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      p.meals[p.activeMeal].push({ ...item, category: catId });
+      renderAll();
+    }
+
+    function removeFoodItem(pid, index) {
+      const p = players[pid];
+      p.meals[p.activeMeal].splice(index, 1);
+      renderAll();
+    }
+
+    function clearCurrentMeal(pid) {
+      const p = players[pid];
+      p.meals[p.activeMeal] = [];
+      renderAll();
+    }
+
+    function resetPlayer(pid) {
+      const savedImg = players[pid].customImage;
+      const defaultGender = pid === 1 ? 'girl' : 'boy';
+      players[pid] = createDefaultPlayer(pid, defaultGender);
+      players[pid].customImage = savedImg;
+      renderAll();
+    }
+
+    function openRefModal() {
+      document.getElementById('ref-modal').classList.remove('hidden');
+    }
+
+    function closeRefModal() {
+      document.getElementById('ref-modal').classList.add('hidden');
+    }
+
+    // Initialize Game on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      tryPreloadLocalAssets();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
